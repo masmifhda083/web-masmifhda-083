@@ -76,7 +76,7 @@ export default defineConfig({
         },
         defaultItem: () => ({
           pubdate: new Date().toISOString().split("T")[0],
-          author: "Admin",
+          author: "src/content/authors/admin.md",
         }),
         fields: [
           {
@@ -143,6 +143,16 @@ export default defineConfig({
               timeFormat: "HH:mm",
               dateFormat: "DD MMMM YYYY",
             },
+          },
+          {
+            type: "datetime",
+            name: "updatedDate",
+            label: "Tanggal Diperbarui",
+          },
+          {
+            type: "image",
+            name: "bgImage",
+            label: "Background Image",
           },
           {
             type: "image",
@@ -222,6 +232,8 @@ export default defineConfig({
             name: "highlightPamflet",
             label: "Pamflet Pendaftaran",
             fields: [
+              { type: "boolean", name: "enabled", label: "Tampilkan Pamflet?" },
+              { type: "image", name: "pamflet", label: "Gambar Pamflet" },
               { type: "image", name: "customImage", label: "Gambar Pamflet (Custom)" },
             ]
           }
@@ -571,7 +583,7 @@ export default defineConfig({
                     label: "Foto",
                     required: true
                   },
-                  { type: "rich-text", name: "body", label: "Body", isBody: true }
+                  { type: "string", name: "body", label: "Body (Markdown)", ui: { component: "textarea" } }
                 ]
               }
             ]
@@ -608,7 +620,7 @@ export default defineConfig({
                     label: "Foto",
                     required: true
                   },
-                  { type: "rich-text", name: "body", label: "Body", isBody: true }
+                  { type: "string", name: "body", label: "Body (Markdown)", ui: { component: "textarea" } }
                 ]
               }
             ]
@@ -645,7 +657,7 @@ export default defineConfig({
                     label: "Foto",
                     required: true
                   },
-                  { type: "rich-text", name: "body", label: "Body", isBody: true }
+                  { type: "string", name: "body", label: "Body (Markdown)", ui: { component: "textarea" } }
                 ]
               }
             ]
@@ -682,7 +694,7 @@ export default defineConfig({
                     label: "Foto",
                     required: true
                   },
-                  { type: "rich-text", name: "body", label: "Body", isBody: true }
+                  { type: "string", name: "body", label: "Body (Markdown)", ui: { component: "textarea" } }
                 ]
               }
             ]
@@ -746,7 +758,6 @@ export default defineConfig({
                   { label: 'Guru BK', value: 'guru-bk' },
                   { label: 'Kepala Sekolah', value: 'kepala-sekolah' },
                   { label: 'Wakil Kepala', value: 'wakil-kepala' },
-                  { label: 'Pendidikan Agama Islam', value: 'wakil-kepala' },
                   { label: "Pendidikan Matematika", value: "pend.-matematika" },
                   { label: "Pendidikan B. Indonesia", value: "pend.-b-indonesia" },
                   { label: "Pendidikan Bahasa Inggris", value: "pend.-bahasa-inggris" },
@@ -944,28 +955,6 @@ export default defineConfig({
           },
         ],
       },
-      // pamflate
-      // {
-      //   name: 'pamflate',
-      //   label: 'Pamflet',
-      //   path: 'src/content/pamflate',
-      //   format: 'json',
-      //   ui: {
-
-      //     global: false, // Tidak tampil di sidebar
-      //     router: ({ document }) => {
-      //       // Tampilkan hanya jika diakses langsung via URL
-      //       return `/admin/pamflate/${document._sys.filename}`;
-      //     }
-      //   },
-      //   fields: [
-      //     {
-      //       type: 'image',
-      //       name: 'heroImage',
-      //       label: 'Gambar Pamflet'
-      //     }
-      //   ]
-      // },
 
       // OSIS
       {
@@ -1073,7 +1062,7 @@ export default defineConfig({
             type: "string",
             name: "username",
             label: "Username",
-            description: "Untuk URL, contoh: nisa â†’ /author/nisa",
+            description: "Untuk URL, contoh: nisa → /author/nisa",
             required: true
           },
           {
@@ -1094,6 +1083,26 @@ export default defineConfig({
               { label: "Alumni", value: "Alumni" }
             ],
             required: true
+          },
+          {
+            type: "string",
+            name: "bio",
+            label: "Bio",
+            ui: { component: "textarea" }
+          },
+          {
+            type: "string",
+            name: "email",
+            label: "Email"
+          },
+          {
+            type: "object",
+            name: "social",
+            label: "Social Media",
+            fields: [
+              { type: "string", name: "twitter", label: "Twitter (username)" },
+              { type: "string", name: "instagram", label: "Instagram (username)" },
+            ]
           },
         ]
       },
@@ -1242,7 +1251,7 @@ export default defineConfig({
                 list: true,
                 ui: {
                   itemProps: (item) => ({
-                    label: item.alt || `Image ${item.url ? 'âœ“' : 'âœ—'}`
+                    label: item.alt || `Image ${item.url ? '✓' : '✗'}`
                   }),
                   defaultItem: () => ({
                     url: '',
@@ -1568,6 +1577,21 @@ export default defineConfig({
                     label: 'OG:Image Default',
                     name: 'image',
                   },
+                  {
+                    type: 'string',
+                    label: 'Facebook App ID',
+                    name: 'fbAppId',
+                  },
+                ],
+              },
+              {
+                type: 'object',
+                label: 'Twitter Card',
+                name: 'twitter',
+                fields: [
+                  { type: 'string', label: 'Card Type', name: 'card' },
+                  { type: 'string', label: 'Site (username)', name: 'site' },
+                  { type: 'string', label: 'Creator (username)', name: 'creator' },
                 ],
               },
 
@@ -1582,6 +1606,19 @@ export default defineConfig({
                     label: 'Google Analytics ID',
                     name: 'gaId',
                   },
+                  { type: 'string', label: 'Google Tag Manager ID', name: 'gtmId' },
+                  { type: 'string', label: 'Google Site Verification', name: 'googleSiteVerification' },
+                  { type: 'string', label: 'Bing Site Verification', name: 'bingSiteVerification' },
+                  { type: 'string', label: 'Yandex Verification', name: 'yandexVerification' },
+                ],
+              },
+              {
+                type: 'object',
+                label: 'Structured Data (JSON-LD)',
+                name: 'structuredData',
+                fields: [
+                  { type: 'string', label: 'Organization (JSON)', name: 'organization', ui: { component: 'textarea' } },
+                  { type: 'string', label: 'Website (JSON)', name: 'website', ui: { component: 'textarea' } },
                 ],
               },
             ],

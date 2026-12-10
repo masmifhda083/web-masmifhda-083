@@ -31,7 +31,7 @@ const currentYear = new Date().getFullYear();
       <div class="lg:col-span-4 space-y-4">
         <a href="/" class="inline-flex items-center gap-3 !text-white group">
           <img
-            src="/uploads/logo.webp"
+            src={settings.header?.schoolInfo?.logo || "/uploads/logo.webp"}
             alt="Logo MA Miftahul Huda"
             class="w-11 h-11 object-contain"
           />

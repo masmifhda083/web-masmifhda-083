@@ -1,44 +1,4 @@
 {
-  "hero": {
-    "enabled": true,
-    "slides": [
-      {
-        "backgroundImage": "/uploads/bakar.jpeg",
-        "welcome": "Selamat Datang di",
-        "headline": "SMA Negeri 1 Indonesia",
-        "city": "Malang",
-        "subtitle": "Sekolah Unggulan Berbasis Se-Indonesia"
-      },
-      {
-        "backgroundImage": "/uploads/mifda-15.webp",
-        "welcome": "Slide Kedua",
-        "headline": "Judul Slide 2",
-        "city": "Kota Kedua",
-        "subtitle": "Deskripsi slide kedua"
-      },
-      {
-        "backgroundImage": "/uploads/mifda-1.webp",
-        "welcome": "Slide Ketiga",
-        "headline": "Judul Slide 3",
-        "city": "Kota Ketiga",
-        "subtitle": "Deskripsi slide ketiga"
-      }
-    ],
-    "textColors": {
-      "welcomeColor": "#ffffff",
-      "headlineColor": "#ffffff",
-      "cityColor": "#fbbf24",
-      "subtitleColor": "#e5e7eb"
-    },
-    "overlay": {
-      "gradientColor": "#14532d",
-      "opacity": 50
-    },
-    "marquee": {
-      "scrollSpeed": 15,
-      "enabled": true
-    }
-  },
   "header": {
     "items": [
       {

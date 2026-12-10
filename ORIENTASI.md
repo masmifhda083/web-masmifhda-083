@@ -74,7 +74,7 @@ graph TD
     subgraph Data Sources
         TursoDB[(Turso LibSQL / Local database.db)]
         ContentCollections[Content Collections: Markdown / JSON]
-        TinaCMS[TinaCMS GitHub Git-Provider]
+        TinaCMS[TinaCloud: clientId/token dari env build-time]
     end
     
     AstroAPI <-->|SQL Queries via @libsql/client| TursoDB
@@ -85,7 +85,8 @@ graph TD
 ### Pola Arsitektur: *Islands Architecture + Edge SSR Hybrid*
 1. **Server-Side Rendering (SSR)**: Dikonfigurasi dengan `output: "server"`, memungkinkan rute API dinamis (`/api/pendaftaran/*`) dan halaman admin memproses autentikasi serta interaksi database secara on-demand.
 2. **Zero JS by Default (Islands Architecture)**: Halaman informasi statis dirender menjadi HTML bersih di server. Hanya pulau-pulau interaktif (seperti Form PPDB yang menggunakan directive Alpine.js) yang mengeksekusi JavaScript di sisi klien.
-3. **Database Client Abstraction**: Memanfaatkan `@libsql/client` yang fleksibel: di lokal dapat membaca file database SQLite `file:database.db`, sedangkan di production tersambung ke cloud database Turso melalui protocol `libsql://`.
+3. **CMS TinaCloud (bukan self-hosted)**: `tina/config.ts` membaca `TINA_CLIENT_ID`/`TINA_TOKEN` dari env saat build; editor login lewat TinaCloud dan perubahan konten di-commit ke branch `main` repo GitHub ini. Tidak ada server Tina sendiri dan tidak ada env `GITHUB_*` yang dibaca kode.
+4. **Database Client Abstraction**: Memanfaatkan `@libsql/client` yang fleksibel: di lokal dapat membaca file database SQLite `file:database.db`, sedangkan di production tersambung ke cloud database Turso melalui protocol `libsql://`.
 
 ---
 
@@ -116,13 +117,11 @@ Buat file `.env` di root direktori proyek (duplikasi dari konfigurasi standar):
 TURSO_DATABASE_URL=file:database.db
 TURSO_AUTH_TOKEN=
 
-# TinaCMS & GitHub Integration (Opsional saat dev lokal murni)
+# TinaCloud (build-time; wajib untuk build:with-tina dan /admin.
+# Tanpa env ini build Tina gagal: "Missing clientId, token".
+# Koneksi GitHub dikelola TinaCloud, bukan env GITHUB_* di repo ini.)
 TINA_CLIENT_ID=your_tina_client_id
-TINA_TOKEN=<token-tina>
-GITHUB_PERSONAL_ACCESS_TOKEN=<token-github>
-GITHUB_BRANCH=main
-GITHUB_OWNER=masmifhda083
-GITHUB_REPO=web-masmifhda-083
+TINA_TOKEN=your_tina_token
 
 # Admin Credentials
 ADMIN_USERNAME=admin
@@ -302,26 +301,24 @@ Lalu jalankan kembali `npx tsx setup-db.ts` untuk membuat SQLite lokal.
 ---
 
 ### Q2: Error saat build TinaCMS (`TinaCloud error` / `Invalid token`)
-**Penyebab**: Build production menjalankan pengecekan cloud token Tina padahal menggunakan self-hosted Git.  
+**Penyebab**: `TINA_CLIENT_ID`/`TINA_TOKEN` belum terisi di environment build. Tina di proyek ini memakai TinaCloud (bukan self-hosted), jadi build admin memang membutuhkan kedua env itu; `--skip-cloud-checks` tidak menggantikannya.
 **Solusi**:
-Gunakan script build yang melewati pengecekan cloud:
+Isi `TINA_CLIENT_ID` dan `TINA_TOKEN` di environment build (lokal: `.env`; Cloudflare Pages: Settings > Environment variables untuk Production), lalu jalankan command deploy resmi:
 ```bash
 npm run build:with-tina
 ```
-Script ini mengeksekusi `tinacms build --skip-cloud-checks && astro build`.
+Script ini mengeksekusi `tinacms build --skip-cloud-checks && astro build` dan menghasilkan `/admin`. `npm run build` saja tidak menghasilkan `/admin`, jadi jangan dipakai sebagai command deploy bila admin Tina dibutuhkan.
 
 ---
 
 ### Q3: Password login admin tidak cocok / lupa password
 **Penyebab**: Hash di `.env` (`ADMIN_PASSWORD_HASH`) tidak cocok dengan input teks biasa.  
 **Solusi**:
-Generate hash baru menggunakan `hash.js`:
-1. Edit file `hash.js`, masukkan password yang diinginkan di variabel `password`.
-2. Jalankan di terminal:
-   ```bash
-   node hash.js
-   ```
-3. Copy output string heksadesimal ke `.env` pada key `ADMIN_PASSWORD_HASH`.
+Generate hash baru menggunakan `scripts/hash-admin-password.mjs` (password dibaca dari stdin, tidak ditulis ke file):
+```bash
+node scripts/hash-admin-password.mjs
+```
+Copy output berformat `pbkdf2-sha256$210000$<salt>$<hash>` ke env `ADMIN_PASSWORD_HASH` (lokal: `.env`; produksi: environment variables Cloudflare).
 
 ---
 
