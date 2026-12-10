@@ -2,15 +2,16 @@
 // src/pages/authors.astro
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
+import { getVisiblePosts, normalizeAuthorUsername } from "../utils/postFilter";
 
 const authors = await getCollection("authors");
 
 // Count posts per author
-const allPosts = await getCollection("posts");
+const allPosts = getVisiblePosts(await getCollection("posts"));
 const authorStats = new Map();
 
 allPosts.forEach(post => {
-  const authorUsername = post.data.author;
+  const authorUsername = normalizeAuthorUsername(post.data.author);
   authorStats.set(authorUsername, (authorStats.get(authorUsername) || 0) + 1);
 });
 ---
@@ -21,7 +22,7 @@ allPosts.forEach(post => {
     
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {authors.map(author => {
-        const postCount = authorStats.get(author.data.username) || 0;
+        const postCount = authorStats.get(normalizeAuthorUsername(author.data.username)) || 0;
         
         return (
           <a 

@@ -33,11 +33,6 @@ const processedPosts = visiblePosts.map((post) => {
 // News posts
 const newsPosts = processedPosts
   .filter((post) => post.category === "news" || post.category === "berita")
-  .sort((a, b) => {
-    const dateA = new Date(a.data.pubdate ?? 0).getTime();
-    const dateB = new Date(b.data.pubdate ?? 0).getTime();
-    return dateB - dateA;
-  })
   .slice(0, 5);
 
 const newsToDisplay = newsPosts.length > 0 ? newsPosts : processedPosts.slice(0, 5);
@@ -45,11 +40,6 @@ const newsToDisplay = newsPosts.length > 0 ? newsPosts : processedPosts.slice(0,
 // Prestasi posts fetched dynamically from /posts/prestasi
 const prestasiPosts = processedPosts
   .filter((post) => post.category === "prestasi")
-  .sort((a, b) => {
-    const dateA = new Date(a.data.pubdate ?? 0).getTime();
-    const dateB = new Date(b.data.pubdate ?? 0).getTime();
-    return dateB - dateA;
-  })
   .slice(0, 3);
 ---
 
@@ -106,7 +96,7 @@ const prestasiPosts = processedPosts
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
         {prestasiPosts.map((post, idx) => {
           const num = `0${idx + 1}`;
-          const img = post.data.heroImage || "/uploads/default-thumb.jpg";
+          const img = post.data.heroImage || "/uploads/mifda-1.webp";
           const pub = post.data.pubdate ? new Date(post.data.pubdate) : null;
 
           return (
@@ -143,7 +133,7 @@ const prestasiPosts = processedPosts
                   alt={post.data.title}
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   loading="lazy"
-                  onerror="this.onerror=null;this.src='/uploads/default-thumb.jpg';"
+                  onerror="this.onerror=null;this.src='/uploads/mifda-1.webp';"
                 />
               </div>
             </a>

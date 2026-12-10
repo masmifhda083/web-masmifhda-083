@@ -32,12 +32,7 @@ const currentPage = parseInt(page as string);
 const allPosts = await getCollection("posts");
 const visiblePosts = getVisiblePosts(allPosts);
 
-// Urutkan berdasarkan tanggal upload/rilis terbaru (Descending)
-const sortedPosts = visiblePosts.sort((a, b) => {
-  const dateA = new Date(a.data.pubdate ?? 0).getTime();
-  const dateB = new Date(b.data.pubdate ?? 0).getTime();
-  return dateB - dateA;
-});
+const sortedPosts = visiblePosts;
 
 const pagination = paginate({
   totalItems: sortedPosts.length,

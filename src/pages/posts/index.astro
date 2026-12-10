@@ -183,12 +183,12 @@ const pageSize = 8; // Posts per category page (synced with category pages)
                           title={post.title || "Judul tidak tersedia"}
                           description={post.description || ""}
                           image={post.heroImage}
-                          date={dateString}
+                          date={post.pubdate}
                           category={categoryLabel}
                           url={post.url}
                           author={
                             post.data?.author
-                              ? { name: post.data.author }
+                              ? { name: post.data.author, username: post.data.author }
                               : undefined
                           }
                           key={`${categorySlug}-${index}-${post.slug}`}

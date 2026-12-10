@@ -1,31 +1,27 @@
 // src/utils/postFilter.ts
 
+export function normalizeAuthorUsername(value?: string | null): string {
+    if (!value) return '';
+    const last = value.trim().split('/').pop() ?? '';
+    return last.replace(/\.mdx?$/i, '').trim().toLowerCase().replace(/\s+/g, '-');
+}
+
+export function isPublicPost(post: any, now = new Date()): boolean {
+    const status = post.data.status ?? 'published';
+    const pubDate = post.data.pubdate ? new Date(post.data.pubdate) : null;
+    const scheduledTime = post.data.scheduledTime ? new Date(post.data.scheduledTime) : null;
+    if (pubDate && pubDate > now) return false;
+    if (status === 'scheduled') return !!scheduledTime && scheduledTime <= now;
+    return status === 'published';
+}
+
+// Single public pipeline: visibility filter, then newest first.
 export function getVisiblePosts(posts: any[]) {
     const now = new Date();
-
-    return posts.filter((post) => {
-        const status = post.data.status ?? 'published';
-        const pubDate = post.data.pubdate ? new Date(post.data.pubdate) : null;
-        const scheduledTime = post.data.scheduledTime ? new Date(post.data.scheduledTime) : null;
-
-        // Jika status scheduled, tampilkan HANYA JIKA scheduledTime sudah terlewati
-        if (status === 'scheduled') {
-            if (scheduledTime && scheduledTime <= now) {
-                return true;
-            }
-            return false;
-        }
-
-        // Jika status selain 'published' dan 'scheduled' (seperti draft, takedown), sembunyikan
-        if (status !== 'published') {
-            return false;
-        }
-
-        // Jika status published, pastikan pubDate tidak di masa depan
-        if (pubDate && pubDate > now) {
-            return false;
-        }
-
-        return true;
-    });
+    return posts
+        .filter((post) => isPublicPost(post, now))
+        .sort((a, b) => {
+            const diff = new Date(b.data.pubdate ?? 0).getTime() - new Date(a.data.pubdate ?? 0).getTime();
+            return diff || String(a.id).localeCompare(String(b.id));
+        });
 }

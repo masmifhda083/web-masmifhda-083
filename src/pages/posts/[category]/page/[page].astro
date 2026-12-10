@@ -6,9 +6,10 @@ import CardPosts from "../../../../components/CardPosts.astro";
 import Pagination from "../../../../components/Pagination.astro";
 import { getCollection } from "astro:content";
 import { paginate } from "../../../../utils/pagination";
+import { getVisiblePosts } from "../../../../utils/postFilter";
 
 export async function getStaticPaths() {
-    const posts = await getCollection("posts");
+    const posts = getVisiblePosts(await getCollection("posts"));
     const pageSize = 8;
 
     // Group posts by category
