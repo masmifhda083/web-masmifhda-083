@@ -1,6 +1,7 @@
 ---
 // src/components/CardPosts.astro
 import FormattedDate from "./FormattedDate.astro";
+import { normalizeAuthorUsername } from "../utils/postFilter";
 interface Props {
   title: string;
   description?: string;
@@ -146,7 +147,7 @@ function isTextTruncated(text: string | undefined, limit: number): boolean {
               <circle cx="12" cy="7" r="4" />
             </g>
           </svg>
-          <a href={`/author/${author.name}`}>
+          <a href={`/author/${normalizeAuthorUsername(author.username || author.name)}`}>
             <p class="text-sm font-medium text-muted hover:text-secondary">
               {author.name}
             </p>

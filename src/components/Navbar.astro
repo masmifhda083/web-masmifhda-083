@@ -163,6 +163,7 @@ const isActiveLink = (href: string): boolean => {
 <div
   x-data="{ open: false }"
   @toggle-mobile-menu.window="open = !open"
+  @keydown.escape.window="open = false"
   x-effect="document.body.style.overflow = open ? 'hidden' : ''"
 >
   <!-- Overlay Backdrop -->
@@ -298,16 +299,3 @@ const isActiveLink = (href: string): boolean => {
   }
 </style>
 
-<script>
-  // Close mobile menu on escape key
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      const nav = document.querySelector("[x-data]") as HTMLElement & {
-        __x?: { $data?: { open: boolean } };
-      };
-      if (nav && nav.__x && nav.__x.$data) {
-        nav.__x.$data.open = false;
-      }
-    }
-  });
-</script>

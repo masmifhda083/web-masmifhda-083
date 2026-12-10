@@ -80,7 +80,7 @@ function excerpt(text: string | undefined, limit: number): string {
     <!-- Featured 1st Post (7 cols) -->
     {displayedPosts[0] && (() => {
       const first = displayedPosts[0];
-      const img = first.data?.heroImage || "/uploads/default-thumb.jpg";
+      const img = first.data?.heroImage || "/uploads/mifda-1.webp";
       const pub = first.data?.pubdate ?? null;
       const dateObj = pub ? new Date(pub) : null;
       const rawCategory = first.data?.category || "news";
@@ -135,7 +135,7 @@ function excerpt(text: string | undefined, limit: number): string {
     <!-- 4 Compact Posts on the Right (5 cols) -->
     <div class="lg:col-span-5 flex flex-col justify-between gap-2.5">
       {displayedPosts.slice(1, 5).map((post) => {
-        const img = post.data?.heroImage || "/uploads/default-thumb.jpg";
+        const img = post.data?.heroImage || "/uploads/mifda-1.webp";
         const pub = post.data?.pubdate ?? null;
         const dateObj = pub ? new Date(pub) : null;
         const rawCategory = post.data?.category || "news";
@@ -178,7 +178,7 @@ function excerpt(text: string | undefined, limit: number): string {
   <!-- Layout Grid -->
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
     {displayedPosts.map((post) => {
-      const img = post.data?.heroImage ?? "/uploads/default-thumb.jpg";
+      const img = post.data?.heroImage ?? "/uploads/mifda-1.webp";
       const pub = post.data?.pubdate ?? null;
       const dateObj = pub ? new Date(pub) : null;
       const rawCategory = post.data?.category || "news";
@@ -231,7 +231,7 @@ function excerpt(text: string | undefined, limit: number): string {
   <!-- Layout Sidebar (Horizontal) -->
   <div class="space-y-4">
     {displayedPosts.map((post) => {
-      const img = post.data?.heroImage ?? "/uploads/default-thumb.jpg";
+      const img = post.data?.heroImage ?? "/uploads/mifda-1.webp";
       const pub = post.data?.pubdate ?? null;
       const dateObj = pub ? new Date(pub) : null;
       const rawCategory = post.category || post.data.category || "uncategorized";

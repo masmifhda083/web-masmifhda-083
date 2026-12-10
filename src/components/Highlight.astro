@@ -2,10 +2,11 @@
 // file: src/components/Highlight.astro
 import { getCollection, getEntry } from "astro:content";
 import Year from "./Year.astro";
+import { getVisiblePosts } from "../utils/postFilter";
 
 // Fetch pengumuman posts
 const allPosts = await getCollection("posts").catch(() => []);
-const processedPosts = allPosts.map((post) => {
+const processedPosts = getVisiblePosts(allPosts).map((post) => {
   const category = (post.data.category || "").toLowerCase();
   const slug = post.id.split("/").pop()?.replace(/\.mdx?$/, "") || post.id;
   return {
@@ -17,11 +18,6 @@ const processedPosts = allPosts.map((post) => {
 
 const pengumumanPosts = processedPosts
   .filter((post) => post.category === "pengumuman" || post.category === "akademik")
-  .sort((a, b) => {
-    const dateA = new Date(a.data.pubdate ?? 0).getTime();
-    const dateB = new Date(b.data.pubdate ?? 0).getTime();
-    return dateB - dateA;
-  })
   .slice(0, 3);
 
 // Fetch Sambutan Kepala Sekolah
