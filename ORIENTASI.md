@@ -118,17 +118,17 @@ TURSO_AUTH_TOKEN=
 
 # TinaCMS & GitHub Integration (Opsional saat dev lokal murni)
 TINA_CLIENT_ID=your_tina_client_id
-TINA_TOKEN=your_tina_token
-GITHUB_PERSONAL_ACCESS_TOKEN=your_github_pat
+TINA_TOKEN=<token-tina>
+GITHUB_PERSONAL_ACCESS_TOKEN=<token-github>
 GITHUB_BRANCH=main
 GITHUB_OWNER=masmifhda083
 GITHUB_REPO=web-masmifhda-083
 
 # Admin Credentials
 ADMIN_USERNAME=admin
-# SHA-256 hash untuk password 'admin123' (atau sesuaikan dengan hash generator)
-ADMIN_PASSWORD_HASH=240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9
-SESSION_SECRET=super-secret-key-change-in-production-min-32-chars
+# Hash PBKDF2-SHA256; buat dengan scripts/hash-admin-password.mjs
+ADMIN_PASSWORD_HASH=pbkdf2-sha256$210000$<salt-base64url>$<hash-base64url>
+SESSION_SECRET=<minimal-32-karakter-acak>
 ```
 
 #### 4. Inisialisasi Skema Database

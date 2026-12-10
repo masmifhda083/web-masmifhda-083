@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getEntry } from 'astro:content';
+import { clientIp, isSameOrigin, jsonResponse, rateLimit } from '../../../lib/security';
 
 type StudentData = {
   nisn: string;
@@ -76,49 +77,44 @@ function parseStudentData(csvData: string): StudentData[] {
   return students;
 }
 
-export const GET: APIRoute = async ({ request }) => {
-  const url = new URL(request.url);
-  const nisn = url.searchParams.get('nisn');
+function normalizeName(value: string): string {
+  return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('id-ID');
+}
 
-  if (!nisn) {
-    return new Response(JSON.stringify({ error: 'NISN harus diisi' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' }
-    });
+export const POST: APIRoute = async ({ request }) => {
+  if (!isSameOrigin(request)) return jsonResponse({ error: 'Forbidden' }, 403);
+  if (!rateLimit(`kelulusan:${clientIp(request)}`, 20, 15 * 60 * 1000)) {
+    return jsonResponse({ error: 'Terlalu banyak percobaan. Coba lagi nanti.' }, 429);
+  }
+
+  let nisn = '';
+  let nama = '';
+  try {
+    const body = await request.json();
+    nisn = typeof body.nisn === 'string' ? body.nisn.trim() : '';
+    nama = typeof body.nama === 'string' ? body.nama.trim() : '';
+  } catch {
+    return jsonResponse({ error: 'Data tidak valid' }, 400);
+  }
+
+  if (!nisn || !nama) {
+    return jsonResponse({ error: 'NISN dan nama lengkap harus diisi' }, 400);
   }
 
   const kelulusanEntry = await getEntry('kelulusan', 'data');
   const data = kelulusanEntry?.data;
 
-  if (!data) {
-    return new Response(JSON.stringify({ error: 'Data kelulusan belum dikonfigurasi' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' }
-    });
-  }
+  if (!data) return jsonResponse({ error: 'Data kelulusan belum dikonfigurasi' }, 500);
+  if (!data.isActive) return jsonResponse({ error: 'Pengumuman kelulusan belum dibuka' }, 403);
 
-  if (!data.isActive) {
-    return new Response(JSON.stringify({ error: 'Pengumuman kelulusan belum dibuka' }), {
-      status: 403,
-      headers: { 'Content-Type': 'application/json' }
-    });
-  }
-
-  // Parse csvData menjadi array siswa
   const students = parseStudentData(data.csvData);
-
-  // Cari siswa berdasarkan NISN
-  const student = students.find(s => s.nisn === nisn);
+  const student = students.find(
+    (item) => item.nisn === nisn && normalizeName(item.name) === normalizeName(nama),
+  );
 
   if (!student) {
-    return new Response(JSON.stringify({ error: 'Data siswa dengan NISN tersebut tidak ditemukan. Pastikan NISN yang dimasukkan sudah benar.' }), {
-      status: 404,
-      headers: { 'Content-Type': 'application/json' }
-    });
+    return jsonResponse({ error: 'Data tidak ditemukan. Pastikan NISN dan nama lengkap sudah benar.' }, 404);
   }
 
-  return new Response(JSON.stringify({ data: student }), {
-    status: 200,
-    headers: { 'Content-Type': 'application/json' }
-  });
+  return jsonResponse({ data: student });
 };

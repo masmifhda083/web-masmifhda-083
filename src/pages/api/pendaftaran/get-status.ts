@@ -1,39 +1,20 @@
-// src/pages/api/pendaftaran/get-status.ts
 import type { APIRoute } from 'astro';
 import { getUserByKode } from '../../../lib/db';
+import { clientIp, getRuntimeEnv, jsonResponse, rateLimit } from '../../../lib/security';
 
-export const GET: APIRoute = async ({ request }) => {
-    try {
-        const url = new URL(request.url);
-        const kode = url.searchParams.get('kode');
+export const GET: APIRoute = async ({ request, url, locals }) => {
+  if (!rateLimit(`status:${clientIp(request)}`, 20, 15 * 60 * 1000)) {
+    return jsonResponse({ success: false, message: 'Terlalu banyak percobaan. Coba lagi nanti.' }, 429);
+  }
 
+  const kode = url.searchParams.get('kode')?.trim();
+  if (!kode) return jsonResponse({ success: false, message: 'Kode pendaftaran diperlukan' }, 400);
 
-        if (!kode) {
-            return new Response(JSON.stringify({
-                success: false,
-                message: 'Kode pendaftaran diperlukan'
-            }), { status: 400 });
-        }
-
-        const result = await getUserByKode(kode);
-
-        if (result.success) {
-            return new Response(JSON.stringify({
-                success: true,
-                data: result.data
-            }), { status: 200 });
-        }
-
-        return new Response(JSON.stringify({
-            success: false,
-            message: 'Data tidak ditemukan'
-        }), { status: 404 });
-
-    } catch (error: any) {
-
-        return new Response(JSON.stringify({
-            success: false,
-            message: 'Terjadi kesalahan server'
-        }), { status: 500 });
-    }
+  try {
+    const result = await getUserByKode(getRuntimeEnv(locals), kode);
+    if (!result.success) return jsonResponse({ success: false, message: 'Data tidak ditemukan' }, 404);
+    return jsonResponse({ success: true, data: result.data });
+  } catch {
+    return jsonResponse({ success: false, message: 'Terjadi kesalahan server' }, 500);
+  }
 };

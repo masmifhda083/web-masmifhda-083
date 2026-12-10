@@ -1,48 +1,20 @@
-// src/pages/api/pendaftaran/delete.ts
 import type { APIRoute } from 'astro';
 import { deleteUser } from '../../../lib/db';
+import { getRuntimeEnv, isSameOrigin, jsonResponse } from '../../../lib/security';
 
-export const GET: APIRoute = async ({ url }) => {
-    const id = url.searchParams.get('id');
+export const DELETE: APIRoute = async ({ request, locals }) => {
+  if (!isSameOrigin(request)) return jsonResponse({ success: false, message: 'Forbidden' }, 403);
 
-    if (!id) {
-        return new Response(JSON.stringify({
-            success: false,
-            message: 'ID tidak ditemukan'
-        }), {
-            status: 400,
-            headers: { 'Content-Type': 'application/json' }
-        });
+  try {
+    const { id } = await request.json();
+    if (!Number.isInteger(id) || id <= 0) {
+      return jsonResponse({ success: false, message: 'ID tidak valid' }, 400);
     }
 
-    try {
-        const result = await deleteUser(Number(id));
-
-        if (result.success) {
-            // Redirect ke halaman pendaftaran setelah delete
-            return new Response(null, {
-                status: 302,
-                headers: {
-                    'Location': '/dashboard/pendaftaran'
-                }
-            });
-        } else {
-            return new Response(JSON.stringify({
-                success: false,
-                message: 'Gagal menghapus data'
-            }), {
-                status: 500,
-                headers: { 'Content-Type': 'application/json' }
-            });
-        }
-    } catch (error: any) {
-        return new Response(JSON.stringify({
-            success: false,
-            message: 'Terjadi kesalahan server',
-            error: error.message
-        }), {
-            status: 500,
-            headers: { 'Content-Type': 'application/json' }
-        });
-    }
+    const result = await deleteUser(getRuntimeEnv(locals), id);
+    if (!result.success) return jsonResponse({ success: false, message: 'Data tidak ditemukan' }, 404);
+    return jsonResponse({ success: true, message: 'Data berhasil dihapus' });
+  } catch {
+    return jsonResponse({ success: false, message: 'Terjadi kesalahan server' }, 500);
+  }
 };

@@ -29,19 +29,20 @@ const {
         class="bg-surface rounded-2xl shadow-xl p-6 md:p-10 border border-border"
         x-data="{
              nisn: '',
+             nama: '',
              loading: false,
              error: null,
              result: null,
              async cekKelulusan() {
-               if(!this.nisn) {
-                 this.error = 'Harap masukkan NISN Anda terlebih dahulu.';
+               if(!this.nisn || !this.nama) {
+                 this.error = 'Harap masukkan NISN dan nama lengkap Anda terlebih dahulu.';
                  return;
                }
                this.loading = true;
                this.error = null;
                this.result = null;
                try {
-                 const response = await fetch('/api/kelulusan/cek?nisn=' + this.nisn);
+                 const response = await fetch('/api/kelulusan/cek', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nisn: this.nisn, nama: this.nama }) });
                  const data = await response.json();
                  if (!response.ok) {
                    this.error = data.error || 'Terjadi kesalahan sistem.';
@@ -76,6 +77,13 @@ const {
               type="text"
               x-model="nisn"
               placeholder="Masukkan NISN Anda..."
+              class="flex-grow px-5 py-4 rounded-xl border-2 border-gray-200 dark:border-dark-border bg-gray-50 dark:bg-dark-base focus:ring-0 focus:border-primary-500 dark:focus:border-primary-500 transition-all outline-none text-lg"
+              :disabled="loading"
+            />
+            <input
+              type="text"
+              x-model="nama"
+              placeholder="Nama lengkap sesuai data sekolah..."
               class="flex-grow px-5 py-4 rounded-xl border-2 border-gray-200 dark:border-dark-border bg-gray-50 dark:bg-dark-base focus:ring-0 focus:border-primary-500 dark:focus:border-primary-500 transition-all outline-none text-lg"
               :disabled="loading"
             />

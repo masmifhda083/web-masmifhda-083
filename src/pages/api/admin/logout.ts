@@ -1,20 +1,8 @@
-// src/pages/api/admin/logout.ts
 import type { APIRoute } from 'astro';
-import { destroySession } from '../../../lib/auth';
+import { isSameOrigin, jsonResponse } from '../../../lib/security';
 
-export const POST: APIRoute = async ({ cookies }) => {
-  const sessionId = cookies.get('session_id')?.value;
-  
-  if (sessionId) {
-    destroySession(sessionId);
-    cookies.delete('session_id');
-  }
-  
-  return new Response(JSON.stringify({
-    success: true,
-    message: 'Logout berhasil'
-  }), {
-    status: 200,
-    headers: { 'Content-Type': 'application/json' }
-  });
+export const POST: APIRoute = async ({ request, cookies }) => {
+  if (!isSameOrigin(request)) return jsonResponse({ success: false, message: 'Forbidden' }, 403);
+  cookies.delete('session_id', { path: '/' });
+  return jsonResponse({ success: true, message: 'Logout berhasil' });
 };

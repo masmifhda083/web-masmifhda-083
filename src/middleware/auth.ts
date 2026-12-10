@@ -1,50 +1,67 @@
-// src/middleware/auth.ts
 import type { APIContext, MiddlewareNext } from 'astro';
-import { verifySession, destroySession } from '../lib/auth';
+import { verifySession } from '../lib/auth';
+import { getRuntimeEnv, jsonResponse } from '../lib/security';
 
-// List route yang perlu authentication
-const PROTECTED_ROUTES = [
-  '/dashboard',
-  '/dashboard/',
-  '/dashboard/pendaftaran',
-  '/dashboard/pendaftaran/',
-  '/dashboard/pendaftaran/detail',
+const PROTECTED_API = new Set([
+  '/api/pendaftaran/list',
+  '/api/pendaftaran/export',
   '/api/pendaftaran/update-status',
-  '/api/pendaftaran/export'
-];
+  '/api/pendaftaran/delete',
+]);
 
-export function onRequest(context: APIContext, next: MiddlewareNext) {
-  const { url, cookies } = context;
-  const pathname = url.pathname;
+function normalize(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+}
 
-  // Cek jika route perlu protection
-  const needsAuth = PROTECTED_ROUTES.some(route =>
-    pathname.startsWith(route)
-  );
+function postRedirect(pathname: string): string | null {
+  const doubleCategory = pathname.match(/^\/posts\/([^/]+)\/\1\/([^/]+)\/?$/i);
+  if (doubleCategory) return `/posts/${doubleCategory[1].toLowerCase()}/${doubleCategory[2].toLowerCase()}`;
+  if (pathname.includes('/undefined')) return '/posts';
 
-  if (!needsAuth) {
-    return next();
+  const category = pathname.match(/^\/posts\/([^/]+)\/?$/i);
+  if (category && /[A-Z]/.test(category[1])) return `/posts/${category[1].toLowerCase()}`;
+
+  const post = pathname.match(/^\/posts\/([^/]+)\/([^/]+)\/?$/i);
+  if (post && (/[A-Z]/.test(post[1]) || /[A-Z]/.test(post[2]))) {
+    return `/posts/${post[1].toLowerCase()}/${post[2].toLowerCase()}`;
   }
+  return null;
+}
 
-  // Cek session
-  const sessionId = cookies.get('session_id')?.value;
+export async function onRequest(context: APIContext, next: MiddlewareNext) {
+  const pathname = context.url.pathname;
+  const normalized = normalize(pathname);
+  const redirectPath = postRedirect(pathname);
+  if (redirectPath) return context.redirect(redirectPath, redirectPath === '/posts' ? 302 : 301);
 
-  if (!sessionId || !verifySession(sessionId)) {
-    // Redirect ke login page
-    if (pathname.startsWith('/api/')) {
-      // Untuk API, return 401
-      return new Response(JSON.stringify({
-        success: false,
-        message: 'Unauthorized'
-      }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    } else {
-      // Untuk pages, redirect ke login
-      return Response.redirect(new URL('/dashboard/login', url), 302);
+  const isDashboard = normalized === '/dashboard' || normalized.startsWith('/dashboard/');
+  const isLogin = normalized === '/dashboard/login';
+  const needsAuth = (isDashboard && !isLogin) || PROTECTED_API.has(normalized);
+
+  if (needsAuth) {
+    const env = getRuntimeEnv(context.locals);
+    const valid = await verifySession(env, context.cookies.get('session_id')?.value);
+    if (!valid) {
+      if (normalized.startsWith('/api/')) {
+        return jsonResponse({ success: false, message: 'Unauthorized' }, 401);
+      }
+      return context.redirect('/dashboard/login', 302);
     }
   }
 
-  return next();
+  const response = await next();
+  const sensitive =
+    isDashboard ||
+    normalized.startsWith('/api/admin/') ||
+    normalized.startsWith('/api/pendaftaran/') ||
+    normalized.startsWith('/api/kelulusan/');
+  if (!sensitive) return response;
+
+  const headers = new Headers(response.headers);
+  headers.set('Cache-Control', 'no-store');
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
