@@ -5,18 +5,18 @@ import { getCollection } from 'astro:content';
 const settingsData = await getCollection('settings');
 const settings = settingsData[0]?.data;
 
-const slider = settings?.slider || {};
-const schoolInfo = slider.schoolInfo || {};
-const images = slider.images?.length ? slider.images : [
+const slider = settings?.slider;
+const schoolInfo = slider?.schoolInfo;
+const images = slider?.images?.length ? slider.images : [
   { url: '/uploads/cover.webp', alt: 'Dokumentasi MA Miftahul Huda 1' },
   { url: '/uploads/mifda-1.webp', alt: 'Dokumentasi MA Miftahul Huda 2' },
   { url: '/uploads/mifda-15.webp', alt: 'Dokumentasi MA Miftahul Huda 3' },
 ];
 
-const schoolName = schoolInfo.name || "MA MIFTAHUL HUDA";
-const city = schoolInfo.city || "TAMBAK JAYA";
-const motto = schoolInfo.motto || "Madrasah Aliyah yang membentuk generasi berilmu, berkarakter islami, dan berwawasan luas.";
-const accreditation = schoolInfo.accreditation || "Akreditasi B+";
+const schoolName = schoolInfo?.name || "MA MIFTAHUL HUDA";
+const city = schoolInfo?.city || "TAMBAK JAYA";
+const motto = schoolInfo?.motto || "Madrasah Aliyah yang membentuk generasi berilmu, berkarakter islami, dan berwawasan luas.";
+const accreditation = schoolInfo?.accreditation || "Akreditasi B+";
 ---
 
 <section class="relative min-h-[600px] lg:min-h-[680px] w-full flex items-end justify-start overflow-hidden pt-24 bg-slate-900">
@@ -29,6 +29,7 @@ const accreditation = schoolInfo.accreditation || "Akreditasi B+";
       total: ${images.length},
       timer: null,
       init() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         this.timer = setInterval(() => {
           this.current = (this.current + 1) % this.total;
         }, 5000);

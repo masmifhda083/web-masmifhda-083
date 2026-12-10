@@ -23,10 +23,12 @@ for (const file of readdirSync(join(__dirname, 'src/content/posts'))) {
   if (!/\.mdx?$/.test(file)) continue;
   const text = readFileSync(join(__dirname, 'src/content/posts', file), 'utf-8');
   const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
-  const field = (name) => fm.match(new RegExp(`^${name}:\\s*['"]?([^'"\\r\\n]+)`, 'm'))?.[1]?.trim();
+  const field = (/** @type {string} */ name) => fm.match(new RegExp(`^${name}:\\s*['"]?([^'"\\r\\n]+)`, 'm'))?.[1]?.trim();
   const status = field('status') || 'published';
-  const pub = field('pubdate') ? new Date(field('pubdate')) : null;
-  const sched = field('scheduledTime') ? new Date(field('scheduledTime')) : null;
+  const pubValue = field('pubdate');
+  const pub = pubValue ? new Date(pubValue) : null;
+  const schedValue = field('scheduledTime');
+  const sched = schedValue ? new Date(schedValue) : null;
   const now = new Date();
   const visible = !(pub && pub > now) && (status === 'published' || (status === 'scheduled' && sched && sched <= now));
   if (!visible) hiddenPostPaths.add(`/posts/${(field('category') || 'news').toLowerCase()}/${file.replace(/\.mdx?$/, '')}/`);
