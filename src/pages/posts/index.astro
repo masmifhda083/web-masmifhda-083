@@ -10,8 +10,17 @@ const allPosts = await getCollection("posts");
 const visiblePosts = getVisiblePosts(allPosts);
 
 // Kelompokkan berdasarkan kategori dengan validasi
-const postsByCategory = {};
-const categoryCounts = {};
+type PostItem = {
+  title: string;
+  description: string;
+  heroImage: string;
+  pubdate: Date | string | null;
+  url: string;
+  data: (typeof visiblePosts)[number]["data"];
+  slug: string;
+};
+const postsByCategory: Record<string, { label: string; posts: PostItem[] }> = {};
+const categoryCounts: Record<string, number> = {};
 
 for (const post of visiblePosts) {
   try {
@@ -30,7 +39,7 @@ for (const post of visiblePosts) {
     // Format untuk display
     const formattedCategory = category
       .split("-")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(" ");
 
     // Hitung jumlah post per kategori
@@ -74,7 +83,7 @@ for (const post of visiblePosts) {
       heroImage: post.data?.heroImage || "",
       pubdate: post.data?.pubdate || null,
       url: postUrl,
-      data: post.data || {},
+      data: post.data,
       slug: postSlug, // Simpan slug untuk debug
     });
   } catch (error) {}
@@ -142,7 +151,7 @@ const pageSize = 8; // Posts per category page (synced with category pages)
             const posts = group.posts;
 
             return (
-              <div class="mb-12 last:mb-0" key={categorySlug}>
+              <div class="mb-12 last:mb-0">
                 <div class="flex items-center justify-between mb-6 pb-3 border-b border-border">
                   <div>
                     <h2 class="text-2xl font-bold text-primary">
@@ -161,7 +170,7 @@ const pageSize = 8; // Posts per category page (synced with category pages)
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {posts.slice(0, 4).map((post, index) => {
+                  {posts.slice(0, 4).map((post) => {
                     try {
                       let dateString = "";
                       if (post.pubdate) {
@@ -191,7 +200,6 @@ const pageSize = 8; // Posts per category page (synced with category pages)
                               ? { name: post.data.author, username: post.data.author }
                               : undefined
                           }
-                          key={`${categorySlug}-${index}-${post.slug}`}
                         />
                       );
                     } catch (error) {

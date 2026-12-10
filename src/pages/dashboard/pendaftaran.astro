@@ -415,15 +415,15 @@ const allStats = calculateStats(allUsers);
       }
 
       document.querySelectorAll(".action-status, .action-delete").forEach((button) => {
-        button.addEventListener("click", async function () {
-          const isDelete = this.classList.contains("action-delete");
-          const status = this.dataset.status;
+        button.addEventListener("click", async () => {
+          const isDelete = button.classList.contains("action-delete");
+          const status = (button as HTMLElement).dataset.status;
           const action = isDelete ? "MENGHAPUS PERMANEN" : status === "approved" ? "menerima" : "menolak";
           if (!confirm(`Apakah Anda yakin ingin ${action} pendaftaran ini?`)) return;
           const response = await fetch(isDelete ? "/api/pendaftaran/delete" : "/api/pendaftaran/update-status", {
             method: isDelete ? "DELETE" : "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: Number(this.dataset.id), status }),
+            body: JSON.stringify({ id: Number((button as HTMLElement).dataset.id), status }),
           });
           if (response.ok) window.location.reload();
           else alert("Gagal memproses data");

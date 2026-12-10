@@ -25,7 +25,7 @@ export async function getStaticPaths() {
 
     const paths = [];
 
-    for (const [category, categoryPosts] of Object.entries(postsByCategory)) {
+    for (const [category, categoryPosts] of Object.entries(postsByCategory) as [string, typeof posts][]) {
         const totalPages = Math.ceil(categoryPosts.length / pageSize);
 
         // Generate paths for page 2 onwards (page 1 is handled by index.astro)
@@ -41,7 +41,7 @@ export async function getStaticPaths() {
 }
 
 const { category, page } = Astro.params;
-const { totalPages, categoryPosts } = Astro.props;
+const { totalPages, categoryPosts } = Astro.props as { totalPages: number; categoryPosts: Awaited<ReturnType<typeof getCollection<"posts">>> };
 
 const pageSize = 8;
 const currentPage = parseInt(page);

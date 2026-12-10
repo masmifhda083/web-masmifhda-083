@@ -8,6 +8,7 @@ import { getCollection } from "astro:content";
 import HeroSection from "../components/HeroSection.astro";
 import StaffList from "../components/StaffList.astro";
 import GallerySlider from "../components/GallerySlider.astro";
+import Slider from "../components/Slider.astro";
 import Year from "../components/Year.astro";
 import { getVisiblePosts } from "../utils/postFilter";
 
@@ -248,13 +249,5 @@ const prestasiPosts = processedPosts
     </div>
   </section>
 
-  <script>
-    import { initScrollAnimations } from "../scripts/scrollAnimations.js";
-
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        initScrollAnimations();
-      }, 50);
-    });
-  </script>
+  <Slider />
 </Layout>
