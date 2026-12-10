@@ -97,8 +97,11 @@ const analyticsConfig = seoData?.analytics || {
 };
 
 // Generate meta tags
+// Jangan tambah sufiks bila title sudah mengandung nama sekolah.
 const pageTitle = title
-  ? globalMeta.titleTemplate.replace("%s", title)
+  ? /ma miftahul huda/i.test(title)
+    ? title
+    : globalMeta.titleTemplate.replace("%s", title)
   : globalMeta.defaultTitle;
 
 const pageDescription = description || globalMeta.defaultDescription;
@@ -109,15 +112,17 @@ const baseUrl = (siteInfo.siteUrl || "https://masmifhda.sch.id").replace(
   "",
 );
 
+const withTrailingSlash = (path: string) =>
+  path.endsWith("/") || /\.[a-z0-9]+$/i.test(path) ? path : `${path}/`;
 const fullUrl = url
-  ? `${baseUrl}${url.startsWith("/") ? url : "/" + url}`
-  : baseUrl;
+  ? `${baseUrl}${withTrailingSlash(url.startsWith("/") ? url : "/" + url)}`
+  : `${baseUrl}/`;
 
 const pageType = type;
 
 // Generate canonical URL
 const canonicalUrl = canonical
-  ? `${baseUrl}${canonical.startsWith("/") ? canonical : "/" + canonical}`
+  ? `${baseUrl}${withTrailingSlash(canonical.startsWith("/") ? canonical : "/" + canonical)}`
   : fullUrl;
 
 // Robots meta
@@ -277,7 +282,7 @@ const generateBreadcrumbSchema = () => {
         "@type": "ListItem",
         position: index + 1,
         name: item.name,
-        item: `${baseUrl}${item.url.startsWith("/") ? item.url : "/" + item.url}`,
+        item: `${baseUrl}${withTrailingSlash(item.url.startsWith("/") ? item.url : "/" + item.url)}`,
       })),
     };
   }
@@ -294,7 +299,7 @@ const generateBreadcrumbSchema = () => {
       "@type": "ListItem",
       position: 1,
       name: "Beranda",
-      item: baseUrl,
+      item: `${baseUrl}/`,
     },
   ];
 
@@ -320,6 +325,14 @@ const generateBreadcrumbSchema = () => {
 
     accumulatedPath += "/" + segment;
 
+    // Hanya segmen yang route-nya nyata; lewati mis. /author, /posts/latest/page.
+    const knownRoute =
+      /^\/(posts|about|extracurricular|pendaftaran|authors|contact|pengumuman|osis|cek-kelulusan|privacy-policy)$/.test(accumulatedPath) ||
+      /^\/posts\/(news|pengumuman|prestasi|akademik|kurikulum|latest)$/.test(accumulatedPath) ||
+      /^\/about\/(profil|visimisi|sambutan|kepegawaian|gallery|facilities)$/.test(accumulatedPath) ||
+      index === pathSegments.length - 1;
+    if (!knownRoute) return;
+
     // Get readable name
     let readableName =
       segmentNameMap[segment.toLowerCase()] ||
@@ -334,7 +347,7 @@ const generateBreadcrumbSchema = () => {
       "@type": "ListItem",
       position: breadcrumbItems.length + 1,
       name: readableName,
-      item: `${baseUrl}${accumulatedPath}`,
+      item: `${baseUrl}${accumulatedPath}/`,
     });
   });
 
@@ -395,8 +408,8 @@ const breadcrumbSchema = generateBreadcrumbSchema();
 <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
 
 <!-- Language Alternate -->
-<link rel="alternate" hreflang="id" href={baseUrl} />
-<link rel="alternate" hreflang="x-default" href={baseUrl} />
+<link rel="alternate" hreflang="id" href={canonicalUrl} />
+<link rel="alternate" hreflang="x-default" href={canonicalUrl} />
 
 <!-- Open Graph Meta Tags -->
 <meta property="og:title" content={pageTitle} />
@@ -410,8 +423,6 @@ const breadcrumbSchema = generateBreadcrumbSchema();
   pageImage && (
     <>
       <meta property="og:image" content={getFullImageUrl(pageImage)} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
       <meta property="og:image:alt" content={pageTitle} />
     </>
   )
