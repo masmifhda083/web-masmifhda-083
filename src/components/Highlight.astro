@@ -21,7 +21,7 @@ const pengumumanPosts = processedPosts
   .slice(0, 3);
 
 // Fetch Sambutan Kepala Sekolah
-const about = await getEntry("about", "index").catch(() => null);
+const about = await getEntry("about", "index");
 const sambutan = about?.data?.sambutan?.items?.[0];
 const kepsekImage = sambutan?.image || "/uploads/kepsek.webp";
 

@@ -173,11 +173,7 @@ const {
             <!-- Decorative background blob based on status -->
             <div
               class="absolute -top-24 -right-24 w-48 h-48 rounded-full blur-3xl opacity-20"
-              :class="{
-                   'bg-green-500': result?.status === 'Lulus',
-                   'bg-red-500': result?.status === 'Tidak Lulus',
-                   'bg-yellow-500': result?.status === 'Cadangan'
-                 }"
+              :class="{ 'bg-green-500': result?.status === 'Lulus', 'bg-red-500': result?.status === 'Tidak Lulus', 'bg-yellow-500': result?.status === 'Cadangan' }"
             >
             </div>
 
@@ -214,11 +210,7 @@ const {
 
                 <span
                   class="relative px-8 py-2 rounded-md text-2xl font-bold flex items-center gap-3"
-                  :class="{
-                        'text-emerald-600': result?.status === 'Lulus',
-                        'text-red-500': result?.status === 'Tidak Lulus',
-                        'text-amber-500': result?.status === 'Cadangan'
-                      }"
+                  :class="{ 'text-emerald-600': result?.status === 'Lulus', 'text-red-500': result?.status === 'Tidak Lulus', 'text-amber-500': result?.status === 'Cadangan' }"
                 >
                   <!-- Icon Lulus -->
                   <svg

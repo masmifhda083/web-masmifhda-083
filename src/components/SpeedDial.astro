@@ -17,7 +17,7 @@ const { socialLinks = [] }: { socialLinks?: SocialLink[] } = Astro.props;
   >
     {
       (socialLinks ?? []).map((item, index) => {
-        const icon = SOCIAL_ICON_REGISTRY[item.iconKey];
+        const icon = SOCIAL_ICON_REGISTRY[item.iconKey as keyof typeof SOCIAL_ICON_REGISTRY];
         if (!icon || !item.url) return null;
 
         return (
@@ -39,7 +39,7 @@ const { socialLinks = [] }: { socialLinks?: SocialLink[] } = Astro.props;
   <button
     id="social-dial-toggle"
     type="button"
-    aria-label="btnsdi"
+    aria-label="Media sosial" aria-controls="social-dial-menu"
     class="flex items-center justify-center border w-14 h-14 rounded-full bg-primary text-surface shadow-2xl"
     aria-expanded="false"
   >
@@ -63,7 +63,7 @@ const { socialLinks = [] }: { socialLinks?: SocialLink[] } = Astro.props;
     const menu = document.getElementById("social-dial-menu");
     const icon = document.getElementById("social-dial-icon");
 
-    if (!toggle || !menu) return;
+    if (!toggle || !menu || !icon) return;
 
     let isOpen = false;
 
@@ -118,7 +118,7 @@ const { socialLinks = [] }: { socialLinks?: SocialLink[] } = Astro.props;
         // Add staggered animation to items
         const items = menu.querySelectorAll(".social-media-item");
         items.forEach((item, index) => {
-          item.style.animationDelay = `${index * 0.08}s`;
+          (item as HTMLElement).style.animationDelay = `${index * 0.08}s`;
         });
       } else {
         // Close menu
@@ -141,7 +141,7 @@ const { socialLinks = [] }: { socialLinks?: SocialLink[] } = Astro.props;
 
     // Close when clicking outside
     document.addEventListener("click", (e) => {
-      if (!toggle.contains(e.target) && !menu.contains(e.target) && isOpen) {
+      if (!toggle.contains(e.target as Node) && !menu.contains(e.target as Node) && isOpen) {
         toggleMenu();
       }
     });

@@ -88,15 +88,17 @@ import Layout from "../../layouts/Layout.astro";
   <script>
     document
       .getElementById("loginForm")
-      .addEventListener("submit", async (e) => {
+      ?.addEventListener("submit", async (e) => {
         e.preventDefault();
 
-        const username = document.getElementById("username").value;
-        const password = document.getElementById("password").value;
-        const loginBtn = document.getElementById("loginBtn");
+        const username = (document.getElementById("username") as HTMLInputElement | null)?.value ?? "";
+        const password = (document.getElementById("password") as HTMLInputElement | null)?.value ?? "";
+        const loginBtn = document.getElementById("loginBtn") as HTMLButtonElement | null;
         const btnText = document.getElementById("btnText");
         const loadingSpinner = document.getElementById("loadingSpinner");
         const errorMessage = document.getElementById("errorMessage");
+
+        if (!loginBtn || !btnText || !loadingSpinner || !errorMessage) return;
 
         // Reset error message
         errorMessage.classList.add("hidden");
@@ -144,7 +146,7 @@ import Layout from "../../layouts/Layout.astro";
 
     // Auto-focus username field
     document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("username").focus();
+      document.getElementById("username")?.focus();
     });
   </script>
 

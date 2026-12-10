@@ -2,7 +2,7 @@
 // src/components/GallerySlider.astro
 import { getEntry } from "astro:content";
 
-const about = await getEntry("about", "index").catch(() => null);
+const about = await getEntry("about", "index");
 const rawItems = about?.data?.gallery?.items || [];
 
 const galleryPhotos = rawItems.length > 0 ? rawItems.map(i => i.image) : [

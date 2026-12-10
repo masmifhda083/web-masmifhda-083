@@ -275,11 +275,11 @@ if (id) {
 
   <script>
     document.querySelectorAll('[data-status]').forEach((button) => {
-      button.addEventListener('click', async function () {
+      button.addEventListener('click', async () => {
         const response = await fetch('/api/pendaftaran/update-status', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: Number(this.dataset.id), status: this.dataset.status }),
+          body: JSON.stringify({ id: Number((button as HTMLElement).dataset.id), status: (button as HTMLElement).dataset.status }),
         });
         if (response.ok) window.location.reload();
         else alert('Gagal mengupdate status');
@@ -288,9 +288,9 @@ if (id) {
 
     const deleteBtn = document.getElementById('deleteBtn');
     if (deleteBtn) {
-      deleteBtn.addEventListener('click', async function () {
-        const id = Number(this.dataset.id);
-        const nama = this.dataset.nama;
+      deleteBtn.addEventListener('click', async () => {
+        const id = Number((deleteBtn as HTMLElement).dataset.id);
+        const nama = (deleteBtn as HTMLElement).dataset.nama;
         if (!confirm(`⚠️ HAPUS PERMANEN\n\nAnda yakin ingin menghapus data pendaftaran atas nama:\n"${nama}"?\n\nData tidak dapat dipulihkan setelah dihapus.`)) return;
         const response = await fetch('/api/pendaftaran/delete', {
           method: 'DELETE',

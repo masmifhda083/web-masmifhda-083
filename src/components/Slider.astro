@@ -1,67 +1,62 @@
+---
+// Splide hanya dimuat di halaman yang memakai slider (beranda).
+import "@splidejs/splide/css";
+---
 
-    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
 <script>
-function initAllSplides() {
-  if (typeof Splide === 'undefined') {
-    setTimeout(initAllSplides, 100);
-    return;
-  }
-  
-  // ===== 1. HERO SLIDER =====
-  const heroSliders = document.querySelectorAll('.splide.splide-hero');
-  heroSliders.forEach(el => {
-    if (!el.classList.contains('is-initialized')) {
-      // HERO: Selalu 1 slide, tidak perlu breakpoints
+  import Splide from "@splidejs/splide";
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+
+  document
+    .querySelectorAll<HTMLElement>(".splide.splide-hero")
+    .forEach((el) => {
+      if (el.classList.contains("is-initialized")) return;
       new Splide(el, {
-        type: 'fade',
+        type: "fade",
         rewind: true,
-        autoplay: true,
+        autoplay: !reducedMotion,
         interval: 4000,
         pauseOnHover: true,
         speed: 800,
         arrows: true,
         pagination: true,
         drag: true,
-        perPage: 1, // SELALU 1
+        perPage: 1,
         perMove: 1,
-        // TIDAK ADA breakpoints untuk hero
       }).mount();
-      el.classList.add('is-initialized');
-    }
-  });
-  
-  // ===== 2. STAFF SLIDER =====
-  const staffSliders = document.querySelectorAll('.splide.splide-staff');
-  staffSliders.forEach(el => {
-    if (!el.classList.contains('is-initialized')) {
-      // Fungsi untuk menentukan perPage berdasarkan viewport
-      function getStaffPerPage() {
+      el.classList.add("is-initialized");
+    });
+
+  document
+    .querySelectorAll<HTMLElement>(".splide.splide-staff")
+    .forEach((el) => {
+      if (el.classList.contains("is-initialized")) return;
+      const getStaffPerPage = () => {
         const width = window.innerWidth;
         if (width >= 1024) return 6;
         if (width >= 768) return 3;
         if (width >= 480) return 2;
         return 1;
-      }
-      
-      // Inisialisasi staff slider dengan perPage dinamis
+      };
       const staffSplide = new Splide(el, {
-        type: 'loop',
-        gap: '1rem',
+        type: "loop",
+        gap: "1rem",
         arrows: true,
         pagination: false,
         drag: true,
-        autoplay: true,
+        autoplay: !reducedMotion,
         interval: 3000,
         perPage: getStaffPerPage(),
         perMove: 1,
       });
-      
       staffSplide.mount();
-      el.classList.add('is-initialized');
-      
-      // Update perPage saat resize
-      let resizeTimeout;
-      window.addEventListener('resize', () => {
+      el.classList.add("is-initialized");
+
+      let resizeTimeout: ReturnType<typeof setTimeout>;
+      window.addEventListener("resize", () => {
         clearTimeout(resizeTimeout);
         resizeTimeout = setTimeout(() => {
           const newPerPage = getStaffPerPage();
@@ -71,15 +66,5 @@ function initAllSplides() {
           }
         }, 250);
       });
-    }
-  });
-  
-}
-  
-  // Start initialization
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAllSplides);
-  } else {
-    initAllSplides();
-  }
+    });
 </script>

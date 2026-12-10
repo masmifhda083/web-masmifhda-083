@@ -13,6 +13,7 @@ data pendaftaran di Turso (LibSQL). Detail arsitektur dan setup: lihat
 | `npm run dev`           | Dev server (Tina + Astro) di `localhost:4321`       |
 | `npm run build`         | Build Astro saja ke `./dist/` (tanpa `/admin`)      |
 | `npm run build:with-tina` | Build resmi deploy: Tina admin + Astro ke `./dist/` |
+| `npm run check`         | Type-check Astro (`astro check`)                    |
 | `npm run preview`       | Preview build lokal                                 |
 
 ## Environment

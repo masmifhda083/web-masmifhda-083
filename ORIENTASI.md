@@ -20,7 +20,6 @@ Aplikasi dibangun dengan fokus pada kecepatan performa (*Core Web Vitals*), kemu
    - Formulir pendaftaran multi-step interaktif dengan validasi data siswa dan orang tua/wali.
    - Pembuatan kode pendaftaran unik secara otomatis (format: `SPMB-[TIMESTAMP]-[RANDOM]`).
    - Fitur pelacakan status pendaftaran mandiri oleh calon siswa.
-   - Fitur cetak/ekspor bukti formulir pendaftaran digital menggunakan `html2canvas`.
 3. **Dashboard Admin PPDB**:
    - Sistem login admin berbasis hash otentikasi SHA-256 dan session management.
    - Tabel manajemen data pendaftar (lihat detail, ubah status: `pending`, `diverifikasi`, `diterima`, `ditolak`).
@@ -30,7 +29,7 @@ Aplikasi dibangun dengan fokus pada kecepatan performa (*Core Web Vitals*), kemu
 5. **Headless CMS Terintegrasi (TinaCMS)**:
    - Panel visual editing untuk staf humas sekolah mengelola konten artikel, halaman profil, dan konfigurasi situs langsung melalui antarmuka web yang terhubung ke repositori Git.
 6. **Optimasi SEO & Analytics**:
-   - Integrasi otomatis `sitemap.xml`, `robots.txt`, OpenGraph/Twitter Cards, Google Tag Manager (GTM), dan metadata JSON-LD Structured Data Schema (`schema-dts`).
+   - Integrasi otomatis `sitemap.xml`, `robots.txt`, OpenGraph/Twitter Cards, Google Tag Manager (GTM), dan metadata JSON-LD Structured Data.
 
 ### Target Pengguna (Audience)
 - **Calon Siswa & Orang Tua/Wali**: Mengakses informasi pendaftaran PPDB, mengisi formulir, memeriksa status seleksi, dan melihat profil sekolah.
@@ -94,7 +93,7 @@ graph TD
 
 ### Prasyarat Sistem
 - **Node.js**: Versi `18.20.0+` atau `20.x LTS` (disarankan `Node 20 LTS`).
-- **Package Manager**: `npm` (bawaan Node.js) atau `bun`.
+- **Package Manager**: `npm` saja (satu lockfile: `package-lock.json`; jangan commit `bun.lock`).
 - **Git**: Terpasang di komputer.
 
 ### Langkah-langkah Instalasi
@@ -200,7 +199,7 @@ npm run dev
    - Mengenerate kode unik `kode_pendaftaran`.
    - Menyimpan record ke database Turso via `@libsql/client`.
 5. **Response**: Server mengembalikan JSON `{ success: true, kode_pendaftaran: "SPMB-xxx" }`.
-6. **Confirmation & Bukti**: Browser merender bukti pendaftaran dan menyediakan tombol cetak/screenshot via `html2canvas`.
+6. **Confirmation & Bukti**: Browser menampilkan kode pendaftaran sebagai bukti.
 
 #### B. Alur Manajemen Konten (CMS Flow):
 1. Kontributor mengakses `/admin/`.
