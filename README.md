@@ -1,43 +1,30 @@
-# Astro Starter Kit: Minimal
+# Web MA Miftahul Huda
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Website MA Miftahul Huda (masmifhda.sch.id): Astro + Tailwind, konten
+Markdown/JSON di `src/content`, diedit lewat TinaCloud (`/admin`),
+data pendaftaran di Turso (LibSQL). Detail arsitektur dan setup: lihat
+[ORIENTASI.md](ORIENTASI.md).
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Perintah
 
-## 🚀 Project Structure
+| Perintah                | Fungsi                                              |
+| :---------------------- | :-------------------------------------------------- |
+| `npm install`           | Install dependensi                                  |
+| `npm run dev`           | Dev server (Tina + Astro) di `localhost:4321`       |
+| `npm run build`         | Build Astro saja ke `./dist/` (tanpa `/admin`)      |
+| `npm run build:with-tina` | Build resmi deploy: Tina admin + Astro ke `./dist/` |
+| `npm run preview`       | Preview build lokal                                 |
 
-Inside of your Astro project, you'll see the following folders and files:
+## Environment
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+Salin `.env.example` ke `.env` untuk lokal. Di Cloudflare Pages isi
+environment variables yang sama untuk Production:
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+- Runtime: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `ADMIN_USERNAME`,
+  `ADMIN_PASSWORD_HASH` (buat dengan `node scripts/hash-admin-password.mjs`),
+  `SESSION_SECRET`.
+- Build-time TinaCloud: `TINA_CLIENT_ID`, `TINA_TOKEN`. Wajib untuk
+  `build:with-tina`; tanpa keduanya build Tina gagal
+  ("Missing clientId, token") dan `/admin` tidak ter-generate.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Jangan commit nilai env asli ke Git.

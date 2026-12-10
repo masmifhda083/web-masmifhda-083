@@ -185,15 +185,14 @@ const authorsCollection = defineCollection({
     username: z.string(),
     avatar: z.string(),
     role: z.string().optional(),
+    bio: z.string().optional(),
+    email: z.string().optional(),
+    social: z.object({
+      twitter: z.string().optional(),
+      instagram: z.string().optional(),
+    }).optional(),
   }),
 });
-const pamflate = defineCollection({
-  type: 'data',
-  schema: z.object({
-    heroImage: z.string().optional(),
-  }),
-});
-
 // Pendaftaran Settings Collection
 const pendaftaranSettings = defineCollection({
   type: 'data', // menggunakan JSON/data
@@ -201,7 +200,7 @@ const pendaftaranSettings = defineCollection({
     // Data utama Pendaftaran (grouping)
     datappdb: z.object({
       // Branding
-      schoolName: z.string().default('SMP Xaverius 2'),
+      schoolName: z.string().default('MA MIFTAHUL HUDA'),
       ppdbAlias: z.string().optional(),
       logoUrl: z.string().default('/uploads/logo.webp'),
       coverImageUrl: z.string().default('/uploads/mifda-1.webp'),
@@ -216,7 +215,7 @@ const pendaftaranSettings = defineCollection({
       // Test Information
       testDate: z.string().default('11 November 2025'),
       testTime: z.string().default('08:00 - 12:00 WIB'),
-      testLocation: z.string().default('Aula Utama SMAN Indosia'),
+      testLocation: z.string().default('Aula MA Miftahul Huda'),
 
       // Requirements (array of objects)
       requirements: z.array(
@@ -228,14 +227,12 @@ const pendaftaranSettings = defineCollection({
         { requirement: 'Foto copy Akta Kelahiran' },
         { requirement: 'Foto copy rapor' },
         { requirement: 'Pas Foto 3x4 (2 lembar)' },
-        { requirement: 'Surat keterangan katolik (bagi yang beragama katolik)' },
-        { requirement: 'Dokumen dalam map merah (P) / biru (L)' },
       ]),
 
       // Contact Info
-      contactPhone: z.string().default('(0271) 123-456'),
-      contactEmail: z.string().default('pendaftaran@sekolah.example.com'),
-      contactAddress: z.string().default('Jl. Pendidikan No. 123, Bandar Lampung'),
+      contactPhone: z.string().default('+62 819-3824-0819'),
+      contactEmail: z.string().default('masmifhda083@gmail.com'),
+      contactAddress: z.string().default('Jl. Tirtomoyo, Tembak Jaya, Way Tenong, Lampung Barat NPSN 10648392'),
 
     }).default({}),
 
@@ -293,10 +290,24 @@ const websiteSettingsCollection = defineCollection({
       openGraph: z.object({
         type: z.string().optional(),
         locale: z.string().optional(),
-        image: z.string().optional()
+        image: z.string().optional(),
+        fbAppId: z.string().optional()
+      }).optional(),
+      twitter: z.object({
+        card: z.string().optional(),
+        site: z.string().optional(),
+        creator: z.string().optional()
       }).optional(),
       analytics: z.object({
-        gaId: z.string().optional()
+        gaId: z.string().optional(),
+        gtmId: z.string().optional(),
+        googleSiteVerification: z.string().optional(),
+        bingSiteVerification: z.string().optional(),
+        yandexVerification: z.string().optional()
+      }).optional(),
+      structuredData: z.object({
+        organization: z.string().optional(),
+        website: z.string().optional()
       }).optional()
     }).optional(),
     slider: z.object({
@@ -315,10 +326,10 @@ const websiteSettingsCollection = defineCollection({
 
       // School information
       schoolInfo: z.object({
-        name: z.string().optional().default("SMA NEGERI 1"),
-        city: z.string().optional().default("Semarang"),
-        motto: z.string().optional().default("sekolah maju untuk dunia akhirat"),
-        accreditation: z.string().optional().default("TERAKREDITASI A"),
+        name: z.string().optional().default("MA MIFTAHUL HUDA"),
+        city: z.string().optional().default("TAMBAK JAYA"),
+        motto: z.string().optional().default("Mewujudkan Pendidikan Yang Bermanfaat Dunia dan Akhirat"),
+        accreditation: z.string().optional().default("TERAKREDITASI B+"),
         welcomeMessage: z.string().optional().default("Selamat Datang di Website Kami"),
         // Text settings di dalam schoolInfo
         textSettings: z.object({
@@ -414,7 +425,6 @@ export const collections = {
   posts,
   about: aboutCollection,
   staff,
-  pamflate,
   extracurricular,
   pendaftaran: pendaftaranSettings,
   settings: websiteSettingsCollection,
