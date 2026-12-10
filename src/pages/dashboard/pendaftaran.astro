@@ -4,13 +4,19 @@ import Layout from "../../layouts/Layout.astro";
 import { getAllUsers } from "../../lib/db";
 import { getRuntimeEnv } from "../../lib/security";
 
-const usersResult = await getAllUsers(getRuntimeEnv(Astro.locals));
-const allUsers = usersResult.success ? usersResult.data : [];
+let allUsers: any[] = [];
+let loadError = false;
+try {
+  const usersResult = await getAllUsers(getRuntimeEnv(Astro.locals));
+  allUsers = usersResult.success ? usersResult.data : [];
+} catch {
+  loadError = true;
+}
 
 // Get unique years from data
 const dbYears = [
   ...new Set(
-    allUsers.map((user: any) => user.tahun_pendaftaran || user.tahun_ppdb),
+    allUsers.map((user: any) => user.tahun_ppdb),
   ),
 ].filter(Boolean) as string[];
 
@@ -33,8 +39,7 @@ const filteredUsers =
   selectedYear === "Semua"
     ? allUsers
     : allUsers.filter(
-        (user: any) =>
-          (user.tahun_pendaftaran || user.tahun_ppdb) === selectedYear,
+        (user: any) => user.tahun_ppdb === selectedYear,
       );
 
 // Calculate statistics
@@ -82,7 +87,7 @@ const allStats = calculateStats(allUsers);
       </button>
 
       <a
-        href="/dashboard"
+        href="/dashboard/pendaftaran"
         class="text-sm text-primary hover:underline flex items-center gap-1"
       >
         <svg
@@ -99,6 +104,12 @@ const allStats = calculateStats(allUsers);
         Kembali ke Dashboard
       </a>
     </div>
+
+    {loadError && (
+      <div class="bg-red-50 border border-red-200 text-red-800 rounded-xl p-4 mb-6" role="alert">
+        Data pendaftar gagal dimuat. Coba muat ulang halaman.
+      </div>
+    )}
 
     <!-- Filter Section -->
     <div class="bg-body rounded-xl shadow-lg p-6 mb-6">

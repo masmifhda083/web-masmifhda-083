@@ -1,5 +1,6 @@
 import { createClient } from '@libsql/client';
 import type { RuntimeEnv } from './security';
+import { ensureUsersSchema } from './users-schema';
 
 export function getDb(env: RuntimeEnv) {
   const url = env.TURSO_DATABASE_URL || (import.meta.env.DEV ? 'file:database.db' : undefined);
@@ -9,6 +10,7 @@ export function getDb(env: RuntimeEnv) {
 
 export interface UserData {
   tahun_ppdb: string;
+  jurusan?: string;
   nama_lengkap: string;
   nama_panggilan: string;
   tempat_lahir: string;
@@ -34,10 +36,9 @@ export interface UserData {
 }
 
 export async function checkUsersTable(env: RuntimeEnv) {
-  const result = await getDb(env).execute(
-    "SELECT name FROM sqlite_master WHERE type='table' AND name='users'",
-  );
-  return { exists: result.rows.length > 0 };
+  const { warnings } = await ensureUsersSchema(getDb(env) as never);
+  if (warnings.length) console.error('Users unique index unavailable:', warnings.join(', '));
+  return { exists: true, warnings };
 }
 
 function generateKodePendaftaran(): string {
@@ -64,7 +65,7 @@ export async function insertUser(env: RuntimeEnv, userData: UserData) {
     args: [
       kodePendaftaran,
       userData.tahun_ppdb,
-      '',
+      userData.jurusan || '',
       userData.nama_lengkap,
       userData.nama_panggilan,
       userData.tempat_lahir,
@@ -147,4 +148,12 @@ export async function getAllUsers(env: RuntimeEnv) {
     ORDER BY created_at DESC
   `);
   return { success: true, data: result.rows };
+}
+
+export async function getUserByEmailYear(env: RuntimeEnv, tahun: string, email: string) {
+  const result = await getDb(env).execute({
+    sql: 'SELECT id FROM users WHERE tahun_ppdb = ? AND lower(email) = ? LIMIT 1',
+    args: [tahun, email.toLowerCase()],
+  });
+  return result.rows.length > 0;
 }

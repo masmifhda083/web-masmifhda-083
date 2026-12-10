@@ -655,13 +655,14 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
           },
         });
 
-        if (form) {
-          // Hindari listener ganda jika script dieksekusi berkali-kali
-          form.removeEventListener("submit", handleRegistrationSubmit);
+        if (form && form.dataset.bound !== "true") {
+          form.dataset.bound = "true";
           form.addEventListener("submit", handleRegistrationSubmit);
 
           async function handleRegistrationSubmit(e: SubmitEvent) {
             e.preventDefault();
+            if (form.dataset.submitting === "true") return;
+            form.dataset.submitting = "true";
 
             // 1. Disable submit button & state processing
             if (submitBtn) {
@@ -760,7 +761,7 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
                   // Error
                   modalTitle.textContent = "Pendaftaran Gagal";
                   modalMessage.textContent =
-                    result.error || "Terjadi kesalahan saat memproses data.";
+                    result.message || result.error || "Terjadi kesalahan saat memproses data.";
 
                   if (modalIconError) modalIconError.classList.remove("hidden");
                   if (modalIconError) modalIconError.classList.add("flex");
@@ -795,6 +796,7 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
                 if (checkStatusBtn) checkStatusBtn.classList.add("hidden");
               }
             } finally {
+              form.dataset.submitting = "false";
               // 3. Restore Button State
               if (submitBtn) {
                 submitBtn.disabled = false;
