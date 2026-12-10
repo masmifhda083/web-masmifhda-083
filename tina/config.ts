@@ -444,7 +444,7 @@ export default defineConfig({
             type: "string",
             name: "csvData",
             label: "Data Siswa (Paste dari Excel)",
-            description: "PENTING: Baris pertama HARUS berisi judul kolom (Header). Contoh: NISN, Nama Lengkap, Status, Tempat Lahir, Pendidikan Agama, Matematika, dll. Kolom nilai mata pelajaran akan otomatis terdeteksi. Paste data langsung dari Excel ke sini.",
+            description: "JANGAN isi data siswa asli di sini: file ini tersimpan di Git. Biarkan kosong/header saja sampai data kelulusan dipindah ke penyimpanan privat.",
             ui: {
               component: "textarea",
             },
