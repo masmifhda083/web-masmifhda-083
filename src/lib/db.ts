@@ -1,10 +1,11 @@
-// src/lib/pendaftaran.ts (Legacy: db.ts)
 import { createClient } from '@libsql/client';
+import type { RuntimeEnv } from './security';
 
-const db = createClient({
-  url: import.meta.env.TURSO_DATABASE_URL || 'file:database.db',
-  authToken: import.meta.env.TURSO_AUTH_TOKEN,
-});
+export function getDb(env: RuntimeEnv) {
+  const url = env.TURSO_DATABASE_URL || (import.meta.env.DEV ? 'file:database.db' : undefined);
+  if (!url) throw new Error('Database belum dikonfigurasi');
+  return createClient({ url, authToken: env.TURSO_AUTH_TOKEN });
+}
 
 export interface UserData {
   tahun_ppdb: string;
@@ -30,46 +31,40 @@ export interface UserData {
   pernyataan_kebenaran: boolean;
   pernyataan_seleksi: boolean;
   pernyataan_keputusan: boolean;
-  status?: string;
 }
 
-
-export async function checkUsersTable() {
-  const result = await db.execute(`
-    SELECT name FROM sqlite_master
-    WHERE type='table' AND name='users'
-  `);
+export async function checkUsersTable(env: RuntimeEnv) {
+  const result = await getDb(env).execute(
+    "SELECT name FROM sqlite_master WHERE type='table' AND name='users'",
+  );
   return { exists: result.rows.length > 0 };
 }
 
-function generateKodePendaftaran() {
-  return `SPMB-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+function generateKodePendaftaran(): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.getRandomValues(new Uint8Array(20));
+  const suffix = Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('');
+  return `SPMB-${suffix}`;
 }
-export async function insertUser(userData: UserData) {
+
+export async function insertUser(env: RuntimeEnv, userData: UserData) {
   const now = new Date().toISOString();
   const kodePendaftaran = generateKodePendaftaran();
-
-  const sql = `
-  INSERT INTO users (
-    kode_pendaftaran,
-    tahun_ppdb, jurusan, nama_lengkap, nama_panggilan, tempat_lahir,
-    tanggal_lahir, jenis_kelamin, agama, nomor_hp, email, alamat_lengkap,
-    asal_sekolah, alamat_sekolah, nama_ayah, telepon_ayah, pekerjaan_ayah,
-    alamat_ayah, nama_ibu, telepon_ibu, pekerjaan_ibu, alamat_ibu,
-    pernyataan_kebenaran, pernyataan_seleksi, pernyataan_keputusan,
-    status, created_at, updated_at
-  ) VALUES (
-    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-  )
-`;
-
-
-  const result = await db.execute({
-    sql,
+  const result = await getDb(env).execute({
+    sql: `
+      INSERT INTO users (
+        kode_pendaftaran, tahun_ppdb, jurusan, nama_lengkap, nama_panggilan,
+        tempat_lahir, tanggal_lahir, jenis_kelamin, agama, nomor_hp, email,
+        alamat_lengkap, asal_sekolah, alamat_sekolah, nama_ayah, telepon_ayah,
+        pekerjaan_ayah, alamat_ayah, nama_ibu, telepon_ibu, pekerjaan_ibu,
+        alamat_ibu, pernyataan_kebenaran, pernyataan_seleksi,
+        pernyataan_keputusan, status, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `,
     args: [
       kodePendaftaran,
       userData.tahun_ppdb,
-      '', // jurusan dikosongkan
+      '',
       userData.nama_lengkap,
       userData.nama_panggilan,
       userData.tempat_lahir,
@@ -92,107 +87,64 @@ export async function insertUser(userData: UserData) {
       userData.pernyataan_kebenaran ? 1 : 0,
       userData.pernyataan_seleksi ? 1 : 0,
       userData.pernyataan_keputusan ? 1 : 0,
-      userData.status || 'pending',
+      'pending',
       now,
-      now
-    ]
+      now,
+    ],
   });
 
   return {
     success: true,
     id: Number(result.lastInsertRowid),
-    kode_pendaftaran: kodePendaftaran
+    kode_pendaftaran: kodePendaftaran,
   };
 }
 
-
-export async function getUserById(id: number) {
-  const result = await db.execute({
+export async function getUserById(env: RuntimeEnv, id: number) {
+  const result = await getDb(env).execute({
     sql: 'SELECT * FROM users WHERE id = ?',
-    args: [id]
+    args: [id],
   });
-
-  if (result.rows.length === 0) {
-    return {
-      success: false,
-      message: 'Data tidak ditemukan'
-    };
-  }
-
-  return {
-    success: true,
-    data: result.rows[0]
-  };
+  if (result.rows.length === 0) return { success: false, message: 'Data tidak ditemukan' };
+  return { success: true, data: result.rows[0] };
 }
 
-export async function updateUserStatus(id: number, status: string) {
-  const result = await db.execute({
+export async function updateUserStatus(env: RuntimeEnv, id: number, status: string) {
+  const result = await getDb(env).execute({
     sql: 'UPDATE users SET status = ?, updated_at = ? WHERE id = ?',
-    args: [status, new Date().toISOString(), id]
+    args: [status, new Date().toISOString(), id],
   });
-
-  return {
-    success: result.rowsAffected > 0
-  };
+  return { success: result.rowsAffected > 0 };
 }
 
-export async function deleteUser(id: number) {
-  const result = await db.execute({
+export async function deleteUser(env: RuntimeEnv, id: number) {
+  const result = await getDb(env).execute({
     sql: 'DELETE FROM users WHERE id = ?',
-    args: [id]
+    args: [id],
   });
-
-  return {
-    success: result.rowsAffected > 0
-  };
+  return { success: result.rowsAffected > 0 };
 }
 
-export async function getUserByKode(kode: string) {
-  try {
-
-    const result = await db.execute({
-      sql: `
-        SELECT *
-        FROM users
-        WHERE kode_pendaftaran = ?
-        LIMIT 1
-      `,
-      args: [kode]
-    });
-
-    if (result.rows.length === 0) {
-      return { success: false };
-    }
-
-    return {
-      success: true,
-      data: result.rows[0]
-    };
-  } catch (error) {
-    throw error; // WAJIB throw supaya ketahuan error aslinya
-  }
+export async function getUserByKode(env: RuntimeEnv, kode: string) {
+  const result = await getDb(env).execute({
+    sql: `
+      SELECT kode_pendaftaran, tahun_ppdb, nama_lengkap, status, created_at
+      FROM users
+      WHERE kode_pendaftaran = ?
+      LIMIT 1
+    `,
+    args: [kode],
+  });
+  if (result.rows.length === 0) return { success: false };
+  return { success: true, data: result.rows[0] };
 }
 
-export async function getAllUsers() {
-  const result = await db.execute(`
-    SELECT
-      id,
-      kode_pendaftaran,
-      tahun_ppdb,
-      nama_lengkap,
-      nama_panggilan,
-      email,
-      nomor_hp,
-      status,
-      created_at
+export async function getAllUsers(env: RuntimeEnv) {
+  const result = await getDb(env).execute(`
+    SELECT id, kode_pendaftaran, tahun_ppdb, nama_lengkap, nama_panggilan,
+           email, nomor_hp, status, created_at
     FROM users
     ORDER BY created_at DESC
   `);
-
-  return {
-    success: true,
-    data: result.rows
-  };
+  return { success: true, data: result.rows };
 }
-
-export default db;

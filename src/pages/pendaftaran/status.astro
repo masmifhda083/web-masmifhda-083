@@ -70,7 +70,7 @@ const jsPendaftaranData = {
                     <input
                         type="text"
                         id="registrationId"
-                        placeholder="Contoh: DAFTAR-1767766226920-R4ET"
+                        placeholder="Contoh: SPMB-XXXXXXXXXXXXXXXXXXXX"
                         class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
                     />
                     <p class="text-sm text-gray-500 mt-2">
@@ -117,10 +117,6 @@ const jsPendaftaranData = {
                 ) {
                     pendaftaranSettings = JSON.parse(
                         pendaftaranElement.dataset.pendaftaran,
-                    );
-                    console.log(
-                        "Pendaftaran settings loaded:",
-                        pendaftaranSettings,
                     );
                 }
             } catch (error) {
@@ -186,8 +182,6 @@ const jsPendaftaranData = {
 
                     const result = await response.json();
 
-                    console.log("API Response:", result);
-
                     // Reset button
                     checkBtn.disabled = false;
                     checkBtn.innerHTML = "Cek Status";
@@ -196,6 +190,12 @@ const jsPendaftaranData = {
                     // Tampilkan hasil
                     statusResult.innerHTML = "";
                     statusResult.classList.remove("hidden");
+
+                    const escapeHtml = (text: unknown) => {
+                        const div = document.createElement("div");
+                        div.textContent = String(text ?? "");
+                        return div.innerHTML;
+                    };
 
                     if (result.success && result.data) {
                         const data = result.data;
@@ -230,13 +230,6 @@ const jsPendaftaranData = {
                             } catch {
                                 return dateString;
                             }
-                        };
-
-                        // Escape HTML untuk keamanan
-                        const escapeHtml = (text: string) => {
-                            const div = document.createElement("div");
-                            div.textContent = text;
-                            return div.innerHTML;
                         };
 
                         // Siapkan template untuk info tes (hanya ditampilkan jika status approved)
@@ -277,32 +270,10 @@ const jsPendaftaranData = {
                           </div>
                         `;
 
-                        const dataPribadiHtml = `
-                          <div>
-                            <h4 class="font-semibold text-gray-700 mb-3 pb-2 border-b">Data Pribadi</h4>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              <div><p class="text-sm text-gray-500">Nama Lengkap</p><p class="font-medium">${escapeHtml(data.nama_lengkap)}</p></div>
-                              <div><p class="text-sm text-gray-500">Nama Panggilan</p><p class="font-medium">${escapeHtml(data.nama_panggilan)}</p></div>
-                              <div><p class="text-sm text-gray-500">Tempat/Tanggal Lahir</p><p class="font-medium">${escapeHtml(data.tempat_lahir)}, ${escapeHtml(data.tanggal_lahir)}</p></div>
-                              <div><p class="text-sm text-gray-500">Jenis Kelamin</p><p class="font-medium">${escapeHtml(data.jenis_kelamin)}</p></div>
-                              <div><p class="text-sm text-gray-500">Agama</p><p class="font-medium">${escapeHtml(data.agama)}</p></div>
-                              <div><p class="text-sm text-gray-500">Kontak</p><p class="font-medium">${escapeHtml(data.nomor_hp)}</p><p class="text-sm">${escapeHtml(data.email)}</p></div>
-                            </div>
-                          </div>
-                        `;
-
-                        const alamatHtml = `
-                          <div>
-                            <h4 class="font-semibold text-gray-700 mb-3 pb-2 border-b">Alamat</h4>
-                            <p class="whitespace-pre-line">${escapeHtml(data.alamat_lengkap)}</p>
-                          </div>
-                        `;
-
-                        const asalSekolahHtml = `
-                          <div>
-                            <h4 class="font-semibold text-gray-700 mb-3 pb-2 border-b">Asal Sekolah</h4>
-                            <p class="font-medium mb-1">${escapeHtml(data.asal_sekolah)}</p>
-                            <p class="text-gray-600 whitespace-pre-line">${escapeHtml(data.alamat_sekolah)}</p>
+                        const ringkasanHtml = `
+                          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><p class="text-sm text-gray-500">Nama Lengkap</p><p class="font-medium">${escapeHtml(data.nama_lengkap)}</p></div>
+                            <div><p class="text-sm text-gray-500">Tahun Pendaftaran</p><p class="font-medium">${escapeHtml(data.tahun_ppdb)}</p></div>
                           </div>
                         `;
 
@@ -319,9 +290,7 @@ const jsPendaftaranData = {
                             headerHtml +
                             '<div class="space-y-6">' +
                             pendaftaranIdHtml +
-                            dataPribadiHtml +
-                            alamatHtml +
-                            asalSekolahHtml +
+                            ringkasanHtml +
                             '<div class="mt-6 pt-6 border-t">' +
                             infoStatusHtml +
                             '<div id="approvedContainerWrapper"></div>' +

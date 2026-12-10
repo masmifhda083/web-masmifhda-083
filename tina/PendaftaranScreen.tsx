@@ -35,7 +35,7 @@ export const PendaftaranScreen = () => {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const res = await fetch('/api/pendaftaran/list');
+            const res = await fetch('/api/pendaftaran/list', { credentials: 'same-origin' });
             const result = await res.json();
 
             if (result.success && result.data) {
@@ -70,7 +70,7 @@ export const PendaftaranScreen = () => {
         }
 
         try {
-            const res = await fetch(`/api/pendaftaran/update-status?id=${id}&status=${newStatus}`);
+            const res = await fetch('/api/pendaftaran/update-status', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, status: newStatus }) });
             const result = await res.json();
 
             if (result.success) {
@@ -92,8 +92,8 @@ export const PendaftaranScreen = () => {
         }
 
         try {
-            const res = await fetch(`/api/pendaftaran/delete?id=${id}`);
-            if (res.redirected || res.ok) {
+            const res = await fetch('/api/pendaftaran/delete', { method: 'DELETE', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+            if (res.ok) {
                 // Hapus dari state lokal
                 setData(prevData => prevData.filter(item => item.id !== id));
             } else {

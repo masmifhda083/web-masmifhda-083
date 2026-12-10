@@ -13,8 +13,8 @@ const socialIconOptions = Object.entries(SOCIAL_ICON_REGISTRY ?? {}).map(
 )
 
 export default defineConfig({
-  clientId: "800eef9c-45ae-4afc-b092-2f080255fd84",
-  token: "b14f2679594a1ecfd64fac53bea2c64ba277c24e",
+  clientId: process.env.TINA_CLIENT_ID,
+  token: process.env.TINA_TOKEN,
   branch: 'main',
 
   build: {

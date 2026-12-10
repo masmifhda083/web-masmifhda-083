@@ -2,8 +2,9 @@
 // src/pages/dashboard/pendaftaran.astro
 import Layout from "../../layouts/Layout.astro";
 import { getAllUsers } from "../../lib/db";
+import { getRuntimeEnv } from "../../lib/security";
 
-const usersResult = await getAllUsers();
+const usersResult = await getAllUsers(getRuntimeEnv(Astro.locals));
 const allUsers = usersResult.success ? usersResult.data : [];
 
 // Get unique years from data
@@ -326,24 +327,9 @@ const allStats = calculateStats(allUsers);
                       >
                         Detail
                       </a>
-                      <a
-                        href={`/api/pendaftaran/update-status?id=${user.id}&status=approved`}
-                        class="text-green-600 hover:underline action-approve"
-                      >
-                        Terima
-                      </a>
-                      <a
-                        href={`/api/pendaftaran/update-status?id=${user.id}&status=rejected`}
-                        class="text-red-600 hover:underline action-reject"
-                      >
-                        Tolak
-                      </a>
-                      <a
-                        href={`/api/pendaftaran/delete?id=${user.id}`}
-                        class="text-gray-600 hover:underline action-delete"
-                      >
-                        Hapus
-                      </a>
+                      <button type="button" data-id={user.id} data-status="approved" class="text-green-600 hover:underline action-status">Terima</button>
+                      <button type="button" data-id={user.id} data-status="rejected" class="text-red-600 hover:underline action-status">Tolak</button>
+                      <button type="button" data-id={user.id} class="text-gray-600 hover:underline action-delete">Hapus</button>
                     </td>
                   </tr>
                 ))}
@@ -417,28 +403,21 @@ const allStats = calculateStats(allUsers);
         });
       }
 
-      // Konfirmasi sebelum update status
-      document
-        .querySelectorAll(".action-approve, .action-reject, .action-delete")
-        .forEach((link) => {
-          link.addEventListener("click", function (e) {
-            let action = "";
-            if (this.classList.contains("action-approve")) {
-              action = "menerima";
-            } else if (this.classList.contains("action-reject")) {
-              action = "menolak";
-            } else if (this.classList.contains("action-delete")) {
-              action = "MENGHAPUS PERMANEN";
-            }
-            const confirmed = confirm(
-              `Apakah Anda yakin ingin ${action} pendaftaran ini?`,
-            );
-
-            if (!confirmed) {
-              e.preventDefault();
-            }
+      document.querySelectorAll(".action-status, .action-delete").forEach((button) => {
+        button.addEventListener("click", async function () {
+          const isDelete = this.classList.contains("action-delete");
+          const status = this.dataset.status;
+          const action = isDelete ? "MENGHAPUS PERMANEN" : status === "approved" ? "menerima" : "menolak";
+          if (!confirm(`Apakah Anda yakin ingin ${action} pendaftaran ini?`)) return;
+          const response = await fetch(isDelete ? "/api/pendaftaran/delete" : "/api/pendaftaran/update-status", {
+            method: isDelete ? "DELETE" : "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: Number(this.dataset.id), status }),
           });
+          if (response.ok) window.location.reload();
+          else alert("Gagal memproses data");
         });
+      });
 
       // Export CSV
       const exportBtn = document.getElementById("exportBtn");

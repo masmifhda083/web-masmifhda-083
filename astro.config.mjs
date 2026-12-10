@@ -22,7 +22,6 @@ export default defineConfig({
   site: normalizedSiteUrl,
   vite: {
     plugins: [tailwindcss()],
-    envPrefix: ['TURSO_', 'ADMIN_', 'SESSION_'],
   },
   output: "server",
   adapter: cloudflare(),
