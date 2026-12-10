@@ -4,7 +4,6 @@ import tailwindcss from "@tailwindcss/vite";
 import cloudflare from "@astrojs/cloudflare"
 import alpinejs from "@astrojs/alpinejs";
 import sitemap from "@astrojs/sitemap";
-import robotsTxt from "astro-robots-txt";
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -40,9 +39,12 @@ export default defineConfig({
   },
   output: "server",
   adapter: cloudflare(),
-  integrations: [alpinejs(), sitemap({ filter: (page) => !hiddenPostPaths.has(new URL(page).pathname) }), robotsTxt({
-    sitemap: [
-      `${normalizedSiteUrl}sitemap.xml`
-    ],
-  })],
+  // /latest-posts duplikat /posts/latest (yang punya pagination): konsolidasi 301.
+  redirects: { '/latest-posts': '/posts/latest/' },
+  integrations: [alpinejs(), sitemap({ filter: (page) => {
+    const path = new URL(page).pathname;
+    if (hiddenPostPaths.has(path)) return false;
+    // Halaman privat/duplikat tidak masuk sitemap (noindex di halaman itu sendiri).
+    return !/^\/(dashboard|admin)(\/|$)/.test(path) && !path.startsWith('/pendaftaran/status');
+  } })],
 });
