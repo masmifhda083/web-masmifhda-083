@@ -3,7 +3,6 @@
 import Footer from "../components/Footer.astro";
 import Navbar from "../components/Navbar.astro";
 import SEO from "../components/SEO.astro";
-import Slider from "../components/Slider.astro";
 import settings from "../content/settings/website.json";
 import SpeedDial from "../components/SpeedDial.astro";
 import GTMNoscript from "../components/GTMNoscript.astro";
@@ -88,7 +87,6 @@ const {
       <slot />
     </main>
     <Footer title={title} />
-    <Slider />
     <SpeedDial socialLinks={socialLinks} />
   </body>
 </html>

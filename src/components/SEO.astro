@@ -56,7 +56,7 @@ try {
   settingsData = null;
 }
 
-const seoData = settingsData?.seo || {};
+const seoData = settingsData?.seo;
 
 const siteInfo = seoData?.siteInfo || {
   siteName: "MA Miftahul Huda",
@@ -101,7 +101,7 @@ const analyticsConfig = seoData?.analytics || {
 const pageTitle = title
   ? /ma miftahul huda/i.test(title)
     ? title
-    : globalMeta.titleTemplate.replace("%s", title)
+    : (globalMeta.titleTemplate || "%s | MA MIFTAHUL HUDA").replace("%s", title)
   : globalMeta.defaultTitle;
 
 const pageDescription = description || globalMeta.defaultDescription;
@@ -218,11 +218,11 @@ const enhancedOrgSchema = {
   url: baseUrl,
   logo: {
     "@type": "ImageObject",
-    url: getFullImageUrl(siteInfo.siteLogo),
+    url: getFullImageUrl(siteInfo.siteLogo ?? ""),
     width: 200,
     height: 200,
   },
-  image: getFullImageUrl(siteInfo.siteLogo),
+  image: getFullImageUrl(siteInfo.siteLogo ?? ""),
   description: siteInfo.siteDescription || globalMeta.defaultDescription,
   ...(emailInfo?.value && { email: emailInfo.value }),
   ...(phoneInfo?.value && { telephone: phoneInfo.value }),
@@ -278,7 +278,7 @@ const generateBreadcrumbSchema = () => {
     return {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      itemListElement: breadcrumbs.map((item, index) => ({
+      itemListElement: breadcrumbs.map((item: BreadcrumbItem, index: number) => ({
         "@type": "ListItem",
         position: index + 1,
         name: item.name,
@@ -317,7 +317,7 @@ const generateBreadcrumbSchema = () => {
   };
 
   let accumulatedPath = "";
-  pathSegments.forEach((segment, index) => {
+  pathSegments.forEach((segment: string, index: number) => {
     // Skip numeric segments (like page numbers) or slugs for the path building
     if (/^\d+$/.test(segment)) {
       return;
@@ -370,16 +370,8 @@ const breadcrumbSchema = generateBreadcrumbSchema();
 <link rel="apple-touch-icon" href="/favicon.webp" />
 
 <!-- Preconnect & DNS Prefetch for Performance -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-
-<!-- External Stylesheets -->
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css"
-/>
 
 <!-- Basic Meta Tags -->
 <title>{pageTitle}</title>
