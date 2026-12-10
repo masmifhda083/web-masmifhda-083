@@ -22,11 +22,6 @@ const pengumumanPosts = visiblePosts
       data: post.data,
     };
   })
-  .sort((a, b) => {
-    const dateA = new Date(a.data.pubdate ?? 0).getTime();
-    const dateB = new Date(b.data.pubdate ?? 0).getTime();
-    return dateB - dateA;
-  })
   .slice(0, 6);
 
 function excerpt(text: string | undefined, limit: number): string {
@@ -167,7 +162,7 @@ function excerpt(text: string | undefined, limit: number): string {
       {pengumumanPosts.length > 0 ? (
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {pengumumanPosts.map((post) => {
-            const img = post.data?.heroImage || "/uploads/default-thumb.jpg";
+            const img = post.data?.heroImage || "/uploads/mifda-1.webp";
             const pub = post.data?.pubdate ?? null;
             const dateObj = pub ? new Date(pub) : null;
 

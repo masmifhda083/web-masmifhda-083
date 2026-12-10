@@ -3,7 +3,8 @@
 import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import CardPosts from "../../components/CardPosts.astro";
-import { getVisiblePosts } from "../../utils/postFilter";
+import { getVisiblePosts, normalizeAuthorUsername } from "../../utils/postFilter";
+export const prerender = true;
 
 export async function getStaticPaths() {
   const authors = await getCollection("authors");
@@ -43,15 +44,10 @@ const visiblePosts = getVisiblePosts(allPosts);
 // Filter posts by this author
 const authorPosts = visiblePosts.filter((post) => {
   const postAuthor = post.data.author;
-  return postAuthor && postAuthor.trim() === username.trim();
+  return normalizeAuthorUsername(postAuthor) === normalizeAuthorUsername(username);
 });
 
-// Sort posts by date
-const sortedPosts = authorPosts.sort((a, b) => {
-  const dateA = a.data.pubdate ? new Date(a.data.pubdate) : new Date(0);
-  const dateB = b.data.pubdate ? new Date(b.data.pubdate) : new Date(0);
-  return dateB.getTime() - dateA.getTime();
-});
+const sortedPosts = authorPosts;
 ---
 
 <Layout
