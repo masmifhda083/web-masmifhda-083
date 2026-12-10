@@ -16,9 +16,9 @@ const posts = defineCollection({
       if (val.includes('/authors/')) {
         const parts = val.split('/');
         const filename = parts[parts.length - 1];
-        return filename.replace('.md', '');
+        return filename.replace(/\.mdx?$/i, '').trim().toLowerCase();
       }
-      return val;
+      return val.trim().toLowerCase().replace(/\s+/g, '-');
     }).optional(),
     pubdate: z.coerce.date().optional(),
     updatedDate: z.coerce.date().optional(),
@@ -203,8 +203,8 @@ const pendaftaranSettings = defineCollection({
       // Branding
       schoolName: z.string().default('SMP Xaverius 2'),
       ppdbAlias: z.string().optional(),
-      logoUrl: z.string().default('/images/logo-school.png'),
-      coverImageUrl: z.string().default('/images/cover-school.jpg'),
+      logoUrl: z.string().default('/uploads/logo.webp'),
+      coverImageUrl: z.string().default('/uploads/mifda-1.webp'),
       primaryColor: z.string().default('#2563eb'),
       secondaryColor: z.string().default('#10b981'),
 

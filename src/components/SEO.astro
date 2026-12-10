@@ -36,6 +36,7 @@ const {
   breadcrumbs = [],
 } = Astro.props;
 
+const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
 const parseStructuredData = (dataString: string | undefined) => {
   if (!dataString) return null;
   try {
@@ -352,10 +353,8 @@ const breadcrumbSchema = generateBreadcrumbSchema();
 ---
 
 <!-- Favicon & Icons -->
-<link rel="icon" href={siteInfo.favicon} type="image/x-icon" />
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+<link rel="icon" href={siteInfo.favicon || "/favicon.webp"} type="image/webp" />
+<link rel="apple-touch-icon" href="/favicon.webp" />
 
 <!-- Preconnect & DNS Prefetch for Performance -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -488,14 +487,10 @@ const breadcrumbSchema = generateBreadcrumbSchema();
         async
         src={`https://www.googletagmanager.com/gtag/js?id=${analyticsConfig.gaId}`}
       />
-      <script>
-        {`
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', '${analyticsConfig.gaId}');
-      `}
-      </script>
+      <script
+        is:inline
+        set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(analyticsConfig.gaId)});`}
+      />
     </>
   )
 }
@@ -505,7 +500,7 @@ const breadcrumbSchema = generateBreadcrumbSchema();
   orgStructuredData && (
     <script
       type="application/ld+json"
-      set:html={JSON.stringify(orgStructuredData)}
+      set:html={jsonLd(orgStructuredData)}
     />
   )
 }
@@ -514,7 +509,7 @@ const breadcrumbSchema = generateBreadcrumbSchema();
   websiteStructuredData && (
     <script
       type="application/ld+json"
-      set:html={JSON.stringify(websiteStructuredData)}
+      set:html={jsonLd(websiteStructuredData)}
     />
   )
 }
@@ -522,7 +517,7 @@ const breadcrumbSchema = generateBreadcrumbSchema();
 <!-- Enhanced E-E-A-T Organization Schema -->
 <script
   type="application/ld+json"
-  set:html={JSON.stringify(enhancedOrgSchema)}
+  set:html={jsonLd(enhancedOrgSchema)}
 />
 
 <!-- BreadcrumbList Schema for Navigation -->
@@ -530,7 +525,7 @@ const breadcrumbSchema = generateBreadcrumbSchema();
   breadcrumbSchema && (
     <script
       type="application/ld+json"
-      set:html={JSON.stringify(breadcrumbSchema)}
+      set:html={jsonLd(breadcrumbSchema)}
     />
   )
 }
@@ -538,7 +533,7 @@ const breadcrumbSchema = generateBreadcrumbSchema();
 <!-- Page-specific structured data -->
 <script
   type="application/ld+json"
-  set:html={JSON.stringify(
+  set:html={jsonLd(
     pageType === "website"
       ? {
           "@context": "https://schema.org",
