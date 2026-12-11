@@ -125,7 +125,7 @@ TINA_TOKEN=your_tina_token
 # Admin Credentials
 ADMIN_USERNAME=admin
 # Hash PBKDF2-SHA256; buat dengan scripts/hash-admin-password.mjs
-ADMIN_PASSWORD_HASH=pbkdf2-sha256$210000$<salt-base64url>$<hash-base64url>
+ADMIN_PASSWORD_HASH=pbkdf2-sha256$100000$<salt-base64url>$<hash-base64url>
 SESSION_SECRET=<minimal-32-karakter-acak>
 ```
 
@@ -317,7 +317,7 @@ Generate hash baru menggunakan `scripts/hash-admin-password.mjs` (password dibac
 ```bash
 node scripts/hash-admin-password.mjs
 ```
-Copy output berformat `pbkdf2-sha256$210000$<salt>$<hash>` ke env `ADMIN_PASSWORD_HASH` (lokal: `.env`; produksi: environment variables Cloudflare).
+Copy output berformat `pbkdf2-sha256$100000$<salt>$<hash>` ke env `ADMIN_PASSWORD_HASH` (lokal: `.env`; produksi: environment variables Cloudflare).
 
 ---
 
