@@ -8,7 +8,8 @@ if (password.length < 12) {
   process.exit(1);
 }
 
-const iterations = 210_000;
+// Cloudflare Workers caps PBKDF2 deriveBits at 100,000 iterations; more throws at login.
+const iterations = 100_000;
 const salt = randomBytes(16);
 const hash = pbkdf2Sync(password, salt, iterations, 32, 'sha256');
 const encode = (bytes) => bytes.toString('base64url');

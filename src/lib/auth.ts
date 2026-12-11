@@ -41,7 +41,8 @@ export async function verifyCredentials(env: RuntimeEnv, username: string, passw
 
   const [algorithm, iterationsValue, saltValue, hashValue] = storedHash.split('$');
   const iterations = Number(iterationsValue);
-  if (algorithm !== 'pbkdf2-sha256' || !Number.isInteger(iterations) || iterations < 100_000 || !saltValue || !hashValue) {
+  // Workers PBKDF2 deriveBits caps at 100,000 iterations, so the range is exactly that.
+  if (algorithm !== 'pbkdf2-sha256' || !Number.isInteger(iterations) || iterations < 100_000 || iterations > 100_000 || !saltValue || !hashValue) {
     return false;
   }
 
