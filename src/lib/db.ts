@@ -150,10 +150,20 @@ export async function getAllUsers(env: RuntimeEnv) {
   return { success: true, data: result.rows };
 }
 
-export async function getUserByEmailYear(env: RuntimeEnv, tahun: string, email: string) {
+// Duplicate = same normalized full name + birth date in the same PPDB year.
+// Email is not unique (siblings share a parent's email). Name comparison
+// happens in JS because SQLite cannot collapse repeated inner spaces;
+// year + birth date already narrows the candidates to a handful.
+export async function isDuplicateRegistration(
+  env: RuntimeEnv,
+  tahun: string,
+  namaLengkap: string,
+  tanggalLahir: string,
+) {
+  const normalize = (value: unknown) => String(value ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
   const result = await getDb(env).execute({
-    sql: 'SELECT id FROM users WHERE tahun_ppdb = ? AND lower(email) = ? LIMIT 1',
-    args: [tahun, email.toLowerCase()],
+    sql: 'SELECT nama_lengkap FROM users WHERE tahun_ppdb = ? AND tanggal_lahir = ?',
+    args: [tahun, tanggalLahir],
   });
-  return result.rows.length > 0;
+  return result.rows.some((row) => normalize(row.nama_lengkap) === normalize(namaLengkap));
 }

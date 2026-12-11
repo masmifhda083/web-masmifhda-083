@@ -202,11 +202,11 @@ export default defineConfig({
                 label: "Warna Sekunder",
                 ui: { component: "color" }
               },
-              { type: "string", name: "academicYear", label: "Tahun Ajaran", required: true },
+              { type: "string", name: "academicYear", label: "Tahun Ajaran", required: true, description: "Format 2027/2028 (garis miring). Tahun ini tampil di seluruh situs." },
               { type: "boolean", name: "registrationOpen", label: "Pendaftaran Dibuka?" },
-              { type: "string", name: "registrationPeriod", label: "Periode Pendaftaran" },
-              { type: "string", name: "testDate", label: "Tanggal Tes" },
-              { type: "string", name: "testTime", label: "Waktu Tes" },
+              { type: "string", name: "registrationPeriod", label: "Periode Pendaftaran", description: "Boleh dikosongkan bila jadwal belum ditetapkan." },
+              { type: "string", name: "testDate", label: "Tanggal Tes", description: "Boleh dikosongkan; info tes hanya tampil bila tanggal diisi." },
+              { type: "string", name: "testTime", label: "Waktu Tes", description: "Boleh dikosongkan bila belum ditetapkan." },
               { type: "string", name: "testLocation", label: "Lokasi Tes" },
               {
                 type: "object",

@@ -38,9 +38,6 @@ const INDEXES = [
   `CREATE UNIQUE INDEX IF NOT EXISTS users_kode_pendaftaran_unique
    ON users(kode_pendaftaran)
    WHERE kode_pendaftaran IS NOT NULL AND kode_pendaftaran <> ''`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS users_tahun_email_unique
-   ON users(tahun_ppdb, lower(email))
-   WHERE email <> ''`,
 ];
 
 export async function ensureUsersSchema(client: SqlClient) {
@@ -58,13 +55,17 @@ export async function ensureUsersSchema(client: SqlClient) {
     if (!existing.has(name)) await client.execute(`ALTER TABLE users ADD COLUMN ${name} ${type.replace(' DEFAULT CURRENT_TIMESTAMP', '')}`);
   }
 
+  // Email is no longer unique (siblings share a parent's email), so the
+  // Fase 2 index must go wherever it still exists. Idempotent.
+  await client.execute('DROP INDEX IF EXISTS users_tahun_email_unique');
+
   // Legacy duplicates must not crash production; setup reports these warnings.
   const warnings: string[] = [];
   for (const sql of INDEXES) {
     try {
       await client.execute(sql);
     } catch {
-      warnings.push(sql.includes('kode_pendaftaran') ? 'kode_pendaftaran' : 'tahun_ppdb+email');
+      warnings.push('kode_pendaftaran');
     }
   }
   return { warnings };

@@ -7,6 +7,9 @@ interface Pendaftar {
     tahun_pendaftaran: string; // or tahun_ppdb in legacy data
     tahun_ppdb?: string;
     nama_lengkap: string;
+    nama_panggilan?: string;
+    email?: string;
+    nomor_hp?: string;
     status: 'pending' | 'review' | 'approved' | 'rejected' | null;
     created_at: string;
     updated_at: string;
@@ -112,15 +115,25 @@ export const PendaftaranScreen = () => {
         }
 
         const BOM = "\uFEFF";
-        const headers = ["ID Pendaftaran", "Nama Lengkap", "Tahun Akademik", "Status", "Tanggal Daftar"];
+        // Same cell escaping as the dashboard export: quote everything and
+        // neutralize spreadsheet formulas (=, +, -, @).
+        const csvCell = (value: unknown): string => {
+            let text = String(value ?? '');
+            if (/^[=+\-@]/.test(text)) text = `'${text}`;
+            return `"${text.replace(/"/g, '""')}"`;
+        };
+        const headers = ["ID Pendaftaran", "Nama Lengkap", "Nama Panggilan", "Email", "HP", "Tahun Akademik", "Status", "Tanggal Daftar"];
 
         const rows = filteredData.map(item => [
-            `"${item.kode_pendaftaran}"`,
-            `"${item.nama_lengkap.replace(/"/g, '""')}"`,
-            `"${item.tahun_pendaftaran || item.tahun_ppdb || ""}"`,
-            `"${item.status || 'pending'}"`,
-            `"${new Date(item.created_at || Date.now()).toLocaleDateString('id-ID')}"`
-        ]);
+            item.kode_pendaftaran,
+            item.nama_lengkap,
+            item.nama_panggilan || "",
+            item.email || "",
+            item.nomor_hp || "",
+            item.tahun_pendaftaran || item.tahun_ppdb || "",
+            item.status || 'pending',
+            new Date(item.created_at || Date.now()).toLocaleDateString('id-ID'),
+        ].map(csvCell));
 
         const csvContent = BOM + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
 

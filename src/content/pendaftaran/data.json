@@ -6,10 +6,11 @@
     "coverImageUrl": "/uploads/cover.webp",
     "primaryColor": "#418B36",
     "secondaryColor": "#7ED321",
-    "academicYear": "2026-2027",
+    "academicYear": "2027/2028",
     "registrationOpen": false,
-    "registrationPeriod": "Gelombang III 1 Mei - 30 Juni 2026",
-    "testDate": "Coming Soon",
+    "registrationPeriod": "",
+    "testDate": "",
+    "testTime": "",
     "testLocation": "Aula MA Miftahul Huda",
     "requirements": [
       {
@@ -25,15 +26,12 @@
         "requirement": "Pas Foto Berwarna 3x4 (4 lembar)"
       },
       {
-        "requirement": "Fotokopi Rapor Semester Terakhir"
-      },
-      {
         "requirement": "Dokumen dalam map merah (P) / biru (L)"
       }
     ],
     "contactPhone": "+62 819-3824-0819",
     "contactEmail": "masmifhda083@gmail.com",
-    "contactAddress": "Jl. Tirtomoyo, Tembak Jaya, Way Tenong, Lampung Barat NPSN 10648392"
+    "contactAddress": "Jl. Tirtomoyo, Tambak Jaya, Way Tenong, Lampung Barat NPSN 10648392"
   },
   "highlightPamflet": {
     "customImage": "/uploads/spmb-ma-miftahul-huda-gelombang-2.webp"

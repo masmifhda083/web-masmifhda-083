@@ -208,13 +208,13 @@ const pendaftaranSettings = defineCollection({
       secondaryColor: z.string().default('#10b981'),
 
       // Registration Info
-      academicYear: z.string().default('2026/2027'),
-      registrationOpen: z.boolean().default(true),
-      registrationPeriod: z.string().default('1 Oktober - 30 November 2025'),
+      academicYear: z.string().default('2027/2028'),
+      registrationOpen: z.boolean().default(false),
+      registrationPeriod: z.string().default(''),
 
       // Test Information
-      testDate: z.string().default('11 November 2025'),
-      testTime: z.string().default('08:00 - 12:00 WIB'),
+      testDate: z.string().default(''),
+      testTime: z.string().default(''),
       testLocation: z.string().default('Aula MA Miftahul Huda'),
 
       // Requirements (array of objects)
@@ -232,7 +232,7 @@ const pendaftaranSettings = defineCollection({
       // Contact Info
       contactPhone: z.string().default('+62 819-3824-0819'),
       contactEmail: z.string().default('masmifhda083@gmail.com'),
-      contactAddress: z.string().default('Jl. Tirtomoyo, Tembak Jaya, Way Tenong, Lampung Barat NPSN 10648392'),
+      contactAddress: z.string().default('Jl. Tirtomoyo, Tambak Jaya, Way Tenong, Lampung Barat NPSN 10648392'),
 
     }).default({}),
 

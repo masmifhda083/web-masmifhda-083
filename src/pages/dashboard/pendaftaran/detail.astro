@@ -8,6 +8,14 @@ const url = new URL(Astro.request.url);
 const idParam = Astro.url.searchParams.get('id');
 const id = idParam ? parseInt(idParam) : 0;
 
+// Display labels only; DB values stay pending/review/approved/rejected.
+const statusLabel: Record<string, string> = {
+  pending: "Menunggu",
+  review: "Dalam Review",
+  approved: "Diterima",
+  rejected: "Ditolak",
+};
+
 let userData = null;
 let error = null;
 
@@ -68,7 +76,7 @@ if (id) {
                   userData.status === 'review' ? 'bg-blue-100 text-blue-800' :
                   'bg-yellow-100 text-yellow-800'
                 }`}>
-                  {userData.status || 'pending'}
+                  {statusLabel[userData.status] ?? "Menunggu"}
                 </span>
               </div>
           </div>
@@ -220,25 +228,25 @@ if (id) {
               <button type="button" data-id={userData.id} data-status="pending"
                 class="px-4 py-2 bg-yellow-100 text-yellow-800 rounded-lg hover:bg-yellow-200 font-medium transition"
               >
-                Set Pending
+                Set Menunggu
               </button>
               <button type="button" data-id={userData.id} data-status="review"
                 class="px-4 py-2 bg-blue-100 text-blue-800 rounded-lg hover:bg-blue-200 font-medium transition"
               >
-                Set Review
+                Set Dalam Review
               </button>
               <button type="button" data-id={userData.id} data-status="approved"
                 class="px-4 py-2 bg-green-100 text-green-800 rounded-lg hover:bg-green-200 font-medium transition"
               >
-                Set Approved
+                Set Diterima
               </button>
               <button type="button" data-id={userData.id} data-status="rejected"
                 class="px-4 py-2 bg-red-100 text-red-800 rounded-lg hover:bg-red-200 font-medium transition"
               >
-                Set Rejected
+                Set Ditolak
               </button>
             </div>
-            <p class="text-sm text-gray-500 mt-3">Status saat ini: <span class="font-medium">{userData.status || 'pending'}</span></p>
+            <p class="text-sm text-gray-500 mt-3">Status saat ini: <span class="font-medium">{statusLabel[userData.status] ?? "Menunggu"}</span></p>
 
             <!-- Danger Zone: Delete -->
             <div class="mt-6 pt-6 border-t border-red-100">
