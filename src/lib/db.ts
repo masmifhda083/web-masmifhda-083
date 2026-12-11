@@ -48,6 +48,18 @@ function generateKodePendaftaran(): string {
   return `SPMB-${suffix}`;
 }
 
+// One normalization for both the duplicate check and the dedup_key, so the
+// friendly 409 and the unique index can never disagree about what counts
+// as the same name.
+function normalizeName(value: unknown): string {
+  return String(value ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+// JSON keeps the parts unambiguous whatever the name contains.
+export function registrationDedupKey(tahun: string, namaLengkap: string, tanggalLahir: string): string {
+  return JSON.stringify([tahun, normalizeName(namaLengkap), tanggalLahir]);
+}
+
 export async function insertUser(env: RuntimeEnv, userData: UserData) {
   const now = new Date().toISOString();
   const kodePendaftaran = generateKodePendaftaran();
@@ -59,8 +71,8 @@ export async function insertUser(env: RuntimeEnv, userData: UserData) {
         alamat_lengkap, asal_sekolah, alamat_sekolah, nama_ayah, telepon_ayah,
         pekerjaan_ayah, alamat_ayah, nama_ibu, telepon_ibu, pekerjaan_ibu,
         alamat_ibu, pernyataan_kebenaran, pernyataan_seleksi,
-        pernyataan_keputusan, status, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        pernyataan_keputusan, status, dedup_key, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
     args: [
       kodePendaftaran,
@@ -89,6 +101,7 @@ export async function insertUser(env: RuntimeEnv, userData: UserData) {
       userData.pernyataan_seleksi ? 1 : 0,
       userData.pernyataan_keputusan ? 1 : 0,
       'pending',
+      registrationDedupKey(userData.tahun_ppdb, userData.nama_lengkap, userData.tanggal_lahir),
       now,
       now,
     ],
@@ -160,10 +173,9 @@ export async function isDuplicateRegistration(
   namaLengkap: string,
   tanggalLahir: string,
 ) {
-  const normalize = (value: unknown) => String(value ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
   const result = await getDb(env).execute({
     sql: 'SELECT nama_lengkap FROM users WHERE tahun_ppdb = ? AND tanggal_lahir = ?',
     args: [tahun, tanggalLahir],
   });
-  return result.rows.some((row) => normalize(row.nama_lengkap) === normalize(namaLengkap));
+  return result.rows.some((row) => normalizeName(row.nama_lengkap) === normalizeName(namaLengkap));
 }

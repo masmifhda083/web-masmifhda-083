@@ -30,14 +30,30 @@ const COLUMNS: Record<string, string> = {
   pernyataan_seleksi: "INTEGER NOT NULL DEFAULT 0",
   pernyataan_keputusan: "INTEGER NOT NULL DEFAULT 0",
   status: "TEXT NOT NULL DEFAULT 'pending'",
+  // tahun + normalized name + birth date (see registrationDedupKey in db.ts).
+  // Nullable on purpose: legacy rows keep NULL and stay outside the index.
+  dedup_key: "TEXT",
   created_at: "TEXT DEFAULT CURRENT_TIMESTAMP",
   updated_at: "TEXT DEFAULT CURRENT_TIMESTAMP",
 };
 
-const INDEXES = [
-  `CREATE UNIQUE INDEX IF NOT EXISTS users_kode_pendaftaran_unique
+const INDEXES: Array<{ name: string; sql: string }> = [
+  {
+    name: 'kode_pendaftaran',
+    sql: `CREATE UNIQUE INDEX IF NOT EXISTS users_kode_pendaftaran_unique
    ON users(kode_pendaftaran)
    WHERE kode_pendaftaran IS NOT NULL AND kode_pendaftaran <> ''`,
+  },
+  {
+    // Last line of defense against double submits: the duplicate check in
+    // register.ts and the insert are two separate round trips to Turso, so
+    // simultaneous submits (two tabs/devices, retry after a timeout) can
+    // both pass the check. This index makes the second insert fail.
+    name: 'dedup_key',
+    sql: `CREATE UNIQUE INDEX IF NOT EXISTS users_dedup_key_unique
+   ON users(dedup_key)
+   WHERE dedup_key IS NOT NULL AND dedup_key <> ''`,
+  },
 ];
 
 export async function ensureUsersSchema(client: SqlClient) {
@@ -61,11 +77,11 @@ export async function ensureUsersSchema(client: SqlClient) {
 
   // Legacy duplicates must not crash production; setup reports these warnings.
   const warnings: string[] = [];
-  for (const sql of INDEXES) {
+  for (const index of INDEXES) {
     try {
-      await client.execute(sql);
+      await client.execute(index.sql);
     } catch {
-      warnings.push('kode_pendaftaran');
+      warnings.push(index.name);
     }
   }
   return { warnings };
