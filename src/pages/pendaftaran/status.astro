@@ -47,55 +47,90 @@ const jsPendaftaranData = {
     >
     </div>
 
-    <div class="container min-h-screen mx-auto px-4 py-8">
-        <div class="max-w-2xl mx-auto">
-            <h1 class="text-3xl font-bold text-center mb-8 text-gray-800">
-                Cek Status Pendaftaran Siswa Baru
-            </h1>
-
-            <div
-                class="bg-white p-8 rounded-xl shadow-lg border border-gray-100"
+    <!-- Hero yang sama dengan halaman pendaftaran -->
+    <section class="relative overflow-hidden bg-[#123316]">
+        {
+            settings.coverImageUrl && (
+                <img
+                    src={settings.coverImageUrl}
+                    alt=""
+                    aria-hidden="true"
+                    loading="eager"
+                    class="absolute inset-0 h-full w-full object-cover object-center"
+                />
+            )
+        }
+        <div
+            class="absolute inset-0 bg-gradient-to-r from-[#123316]/95 via-[#123316]/85 to-[#123316]/40"
+        >
+        </div>
+        <div
+            class="absolute inset-0 bg-gradient-to-t from-[#123316]/80 via-transparent to-transparent"
+        >
+        </div>
+        <div
+            class="container relative mx-auto max-w-5xl px-4 pt-12 pb-24 sm:px-6 md:pt-16 md:pb-28"
+        >
+            <p
+                class="text-[11px] font-bold tracking-[0.18em] text-amber-400 uppercase"
             >
-                <div class="mb-6">
-                    <label
-                        for="registrationId"
-                        class="block text-sm font-medium text-gray-700 mb-2"
-                    >
-                        Masukkan Kode Pendaftaran
-                    </label>
-                    <input
-                        type="text"
-                        id="registrationId"
-                        placeholder="Contoh: SPMB-XXXXXXXXXXXXXXXXXXXX"
-                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
-                    />
-                    <p class="text-sm text-gray-500 mt-2">
-                        ID pendaftaran didapat setelah mengisi formulir
-                        pendaftaran dan jika kehilangan silahkan hubungi admin
-                    </p>
-                </div>
+                {settings.ppdbAlias || "Pendaftaran"}
+                {settings.academicYear && ` · Tahun Ajaran ${settings.academicYear}`}
+            </p>
+            <h1
+                class="mt-4 max-w-2xl text-3xl leading-[1.12] font-bold tracking-tight text-white drop-shadow-md sm:text-4xl md:text-5xl"
+            >
+                Cek Status <span class="text-amber-400">Pendaftaran</span>
+            </h1>
+            <p class="mt-4 max-w-xl text-base leading-relaxed text-white/85 md:text-lg">
+                Masukkan kode pendaftaran Anda untuk melihat status terbaru.
+            </p>
+        </div>
+    </section>
 
-                <button
-                    id="checkBtn"
-                    class="w-full px-4 py-3 text-white font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition duration-200 hover:opacity-90"
-                    style={`background-color: ${settings.primaryColor || "#2563eb"};`}
+    <div class="container relative z-10 mx-auto max-w-5xl px-4 pb-14 sm:px-6 md:pb-16">
+        <div
+            class="mx-auto -mt-14 max-w-2xl rounded-3xl bg-white p-6 shadow-xl ring-1 ring-black/5 sm:p-8 md:-mt-16 md:p-10"
+        >
+            <div>
+                <label
+                    for="registrationId"
+                    class="mb-2 block text-sm font-bold text-gray-900"
                 >
-                    Cek Status
-                </button>
-
-                <div id="statusResult" class="mt-8 hidden">
-                    <!-- Hasil akan ditampilkan di sini -->
-                </div>
+                    Kode Pendaftaran
+                </label>
+                <input
+                    type="text"
+                    id="registrationId"
+                    placeholder="Contoh: SPMB-XXXXXXXXXXXXXXXXXXXX"
+                    autocomplete="off"
+                    class="w-full rounded-xl border border-gray-300 px-4 py-3.5 font-mono text-sm transition duration-200 focus:border-secondary focus:ring-2 focus:ring-secondary focus:outline-none"
+                />
+                <p class="mt-2 text-sm leading-relaxed text-gray-500">
+                    Kode didapat setelah mengisi formulir. Jika hilang, hubungi
+                    admin sekolah.
+                </p>
             </div>
 
-            <div class="mt-8 text-center">
+            <button
+                id="checkBtn"
+                class="mt-6 w-full rounded-full bg-primary px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-primary/25 transition-colors hover:bg-secondary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 disabled:opacity-60"
+            >
+                Cek Status
+            </button>
+
+            <div id="statusResult" class="mt-8 hidden">
+                <!-- Hasil akan ditampilkan di sini -->
+            </div>
+
+            <p class="mt-8 border-t border-gray-100 pt-6 text-center">
                 <a
                     href="/pendaftaran"
-                    class="text-blue-600 hover:text-blue-800 font-medium"
+                    class="text-sm font-bold !text-primary transition-colors hover:!text-secondary"
                 >
-                    ← Kembali ke Form Pendaftaran
+                    &larr; Kembali ke Pendaftaran
                 </a>
-            </div>
+            </p>
         </div>
     </div>
 
@@ -205,7 +240,7 @@ const jsPendaftaranData = {
                             statusClass = "bg-red-100 text-red-800";
                             statusText = "Ditolak";
                         } else if (data.status === "review") {
-                            statusClass = "bg-blue-100 text-blue-800";
+                            statusClass = "bg-primary/10 text-primary";
                             statusText = "Dalam Review";
                         }
 
@@ -247,10 +282,10 @@ const jsPendaftaranData = {
                         `;
 
                         const pendaftaranIdHtml = `
-                          <div class="bg-blue-50 p-4 rounded-lg">
-                            <p class="text-sm font-medium text-blue-800 mb-1">ID Pendaftaran</p>
-                            <p class="text-lg font-mono font-bold text-blue-900">${escapeHtml(data.kode_pendaftaran)}</p>
-                            <p class="text-xs text-blue-600 mt-2">Gunakan ID ini untuk pengecekan ulang</p>
+                          <div class="bg-primary/5 p-4 rounded-2xl">
+                            <p class="text-sm font-medium text-gray-900 mb-1">ID Pendaftaran</p>
+                            <p class="text-lg font-mono font-bold text-primary">${escapeHtml(data.kode_pendaftaran)}</p>
+                            <p class="text-xs text-gray-500 mt-2">Gunakan ID ini untuk pengecekan ulang</p>
                           </div>
                         `;
 
@@ -267,7 +302,7 @@ const jsPendaftaranData = {
                                 '<div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4"><div class="flex items-start"><div><h4 class="font-bold text-yellow-800 mb-1">Sedang Menunggu Review</h4><p class="text-yellow-700">Pendaftaran Anda sudah diterima dan sedang menunggu proses review oleh admin. Silakan cek kembali dalam 2-3 hari kerja.</p></div></div></div>';
                         } else if (data.status === "review") {
                             infoStatusHtml =
-                                '<div class="bg-blue-50 border border-blue-200 rounded-lg p-4"><h4 class="font-bold text-blue-800 mb-1">Sedang Dalam Review</h4><p class="text-blue-700">Data pendaftaran Anda sedang diperiksa oleh admin. Belum ada keputusan; silakan cek halaman ini secara berkala.</p></div>';
+                                '<div class="bg-primary/5 border border-primary/15 rounded-lg p-4"><h4 class="font-bold text-gray-900 mb-1">Sedang Dalam Review</h4><p class="text-gray-600">Data pendaftaran Anda sedang diperiksa oleh admin. Belum ada keputusan; silakan cek halaman ini secara berkala.</p></div>';
                         } else if (data.status === "rejected") {
                             infoStatusHtml =
                                 '<div class="bg-red-50 border border-red-200 rounded-lg p-4"><div class="flex items-start"><div><h4 class="font-bold text-red-800 mb-1">Informasi Penting</h4><p class="text-red-700">Silakan menghubungi admin sekolah untuk informasi lebih detail mengenai keputusan ini.</p></div></div></div>';
@@ -304,7 +339,7 @@ const jsPendaftaranData = {
                                     ).pendaftaran.requirements
                                         .map(
                                             (req: any, index: number) =>
-                                                '<li class="flex items-start"><span class="inline-flex items-center justify-center h-5 w-5 rounded-full bg-blue-100 text-blue-800 text-xs font-bold mr-3 mt-0.5">' +
+                                                '<li class="flex items-start"><span class="inline-flex items-center justify-center h-5 w-5 rounded-full bg-primary/10 text-primary text-xs font-bold mr-3 mt-0.5">' +
                                                 (index + 1) +
                                                 '</span><span class="text-gray-700">' +
                                                 escapeHtml(
@@ -314,7 +349,7 @@ const jsPendaftaranData = {
                                         )
                                         .join("");
                                     requirementsList =
-                                        '<div><h6 class="font-bold text-gray-800 mb-3">📋 Persyaratan</h6><ul class="space-y-2">' +
+                                        '<div><h6 class="font-bold text-gray-800 mb-3">Persyaratan</h6><ul class="space-y-2">' +
                                         reqItems +
                                         "</ul></div>";
                                 }
@@ -334,7 +369,7 @@ const jsPendaftaranData = {
                                     )
                                     .join("");
                                 const testInfo = testDate
-                                    ? `<div class="bg-white rounded-lg border border-green-100 p-4 mb-4"><h5 class="font-bold text-gray-800 mb-3 text-center">📝 Informasi Tes Seleksi</h5><div class="grid grid-cols-1 md:grid-cols-2 gap-4">${testRows}</div></div>`
+                                    ? `<div class="bg-white rounded-lg border border-green-100 p-4 mb-4"><h5 class="font-bold text-gray-800 mb-3 text-center">Informasi Tes Seleksi</h5><div class="grid grid-cols-1 md:grid-cols-2 gap-4">${testRows}</div></div>`
                                     : `<div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4"><p class="text-yellow-700">Jadwal tes akan diumumkan. Pantau halaman ini${p.contactPhone ? ` atau hubungi admin di <span class="font-medium">${escapeHtml(p.contactPhone)}</span>` : ""}.</p></div>`;
                                 const notes = testDate
                                     ? `<div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3"><p class="text-sm font-medium text-yellow-800 mb-1">Catatan Penting:</p><ul class="text-sm text-yellow-700 space-y-1"><li>• Harap datang 30 menit sebelum waktu tes</li><li>• Bawa semua persyaratan asli dan fotokopi</li><li>• Gunakan pakaian yang rapi dan sopan</li>${p.contactPhone ? `<li>• Konfirmasi kehadiran ke: <span class="font-medium">${escapeHtml(p.contactPhone)}</span></li>` : ""}</ul></div>`
