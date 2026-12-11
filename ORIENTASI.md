@@ -129,6 +129,12 @@ ADMIN_PASSWORD_HASH=pbkdf2-sha256$100000$<salt-base64url>$<hash-base64url>
 SESSION_SECRET=<minimal-32-karakter-acak>
 ```
 
+> **Produksi Cloudflare Pages:** nilai di atas disimpan sebagai Secret di dashboard
+> Cloudflare, bukan di repo. Mengubah secret saja tidak mengubah deployment yang
+> sedang berjalan — perlu deployment baru dari commit terbaru `main` supaya nilai
+> baru terpakai. Me-retry deployment lama tidak cukup dan bisa mengembalikan
+> produksi ke kode lama.
+
 #### 4. Inisialisasi Skema Database
 Untuk menyiapkan tabel `users` (pendaftaran siswa baru) pada database lokal/Turso, jalankan skrip inisialisasi:
 ```bash
