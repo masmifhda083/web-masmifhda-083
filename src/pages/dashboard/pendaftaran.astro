@@ -42,17 +42,33 @@ const filteredUsers =
         (user: any) => user.tahun_ppdb === selectedYear,
       );
 
-// Calculate statistics
-const calculateStats = (users: any[]) => {
-  const total = users.length;
-  const pending = users.filter(
-    (u) => !u.status || u.status === "pending",
-  ).length;
-  const review = users.filter((u) => u.status === "review").length;
-  const approved = users.filter((u) => u.status === "approved").length;
-  const rejected = users.filter((u) => u.status === "rejected").length;
+// Canonical DB values are pending/review/approved/rejected, but restored
+// legacy rows may carry different casing, stray spaces, or Indonesian
+// labels, so normalize before counting or labelling anything.
+const normalizeStatus = (value: unknown): string => {
+  const key = String(value ?? "").trim().toLowerCase();
+  const aliases: Record<string, string> = {
+    menunggu: "pending",
+    "dalam review": "review",
+    diterima: "approved",
+    ditolak: "rejected",
+  };
+  return aliases[key] ?? (key || "pending");
+};
 
-  return { total, pending, review, approved, rejected };
+// Calculate statistics. "Menunggu" covers pending + review so the three
+// status cards always add up to the total (review used to be invisible).
+const calculateStats = (users: any[]) => {
+  const count = (status: string) =>
+    users.filter((u) => normalizeStatus(u.status) === status).length;
+  const review = count("review");
+  return {
+    total: users.length,
+    pending: count("pending") + review,
+    review,
+    approved: count("approved"),
+    rejected: count("rejected"),
+  };
 };
 
 // Display labels only; DB values stay pending/review/approved/rejected.
@@ -327,16 +343,16 @@ const allStats = calculateStats(allUsers);
                     <td class="px-3 py-2 whitespace-nowrap">
                       <span
                         class={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full status-badge capitalize ${
-                          user.status === "approved"
+                          normalizeStatus(user.status) === "approved"
                             ? "bg-green-100 text-green-800"
-                            : user.status === "rejected"
+                            : normalizeStatus(user.status) === "rejected"
                               ? "bg-red-100 text-red-800"
-                              : user.status === "review"
+                              : normalizeStatus(user.status) === "review"
                                 ? "bg-blue-100 text-blue-800"
                                 : "bg-yellow-100 text-yellow-800"
                         }`}
                       >
-                        {statusLabel[user.status] ?? "Menunggu"}
+                        {statusLabel[normalizeStatus(user.status)] ?? "Menunggu"}
                       </span>
                     </td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm font-medium flex gap-3">
