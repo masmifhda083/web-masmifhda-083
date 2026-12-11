@@ -60,10 +60,15 @@ export const PendaftaranScreen = () => {
 
     useEffect(() => {
         // Recalculate stats whenever data changes
+        // Legacy rows may carry different casing/spaces or Indonesian labels.
+        const norm = (v: unknown) => {
+            const k = String(v ?? '').trim().toLowerCase();
+            return ({ menunggu: 'pending', 'dalam review': 'review', diterima: 'approved', ditolak: 'rejected' } as Record<string, string>)[k] ?? (k || 'pending');
+        };
         const total = data.length;
-        const pending = data.filter(d => !d.status || d.status === 'pending' || d.status === 'review').length;
-        const approved = data.filter(d => d.status === 'approved').length;
-        const rejected = data.filter(d => d.status === 'rejected').length;
+        const pending = data.filter(d => ['pending', 'review'].includes(norm(d.status))).length;
+        const approved = data.filter(d => norm(d.status) === 'approved').length;
+        const rejected = data.filter(d => norm(d.status) === 'rejected').length;
         setStats({ total, pending, approved, rejected });
     }, [data]);
 
