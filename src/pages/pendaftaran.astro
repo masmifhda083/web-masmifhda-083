@@ -1,9 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Year from "../components/Year.astro";
+import { normalisasiTahun } from "../lib/pendaftaran";
 import { getCollection } from "astro:content";
 
-// Ambil data sekolah dari Tina CMS
+// School data from Tina CMS. Missing data means registration is closed,
+// never open by accident.
 const pendaftaranData = await getCollection("pendaftaran");
 const settings = pendaftaranData[0]?.data?.datappdb || {
   schoolName: "",
@@ -14,8 +15,28 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
   secondaryColor: "",
   academicYear: "",
   registrationPeriod: "",
-  registrationOpen: true,
+  registrationOpen: false,
+  requirements: [] as { requirement: string }[],
+  contactPhone: "",
+  contactEmail: "",
+  contactAddress: "",
 };
+
+// The server locks the academic year; the page only displays it.
+const tahunAktif = normalisasiTahun(settings.academicYear);
+const alias = settings.ppdbAlias?.trim() || "";
+const periode = settings.registrationPeriod?.trim() || "";
+const syarat = (settings.requirements || [])
+  .map((item) => item.requirement?.trim())
+  .filter((item): item is string => Boolean(item));
+const kontakTelepon = settings.contactPhone?.trim() || "";
+const kontakEmail = settings.contactEmail?.trim() || "";
+const kontakAlamat = settings.contactAddress?.trim() || "";
+// wa.me/tel want digits in international form: 0819... -> 62819...
+const digitTelepon = kontakTelepon.replace(/\D/g, "");
+const nomorInternasional = digitTelepon.startsWith("0")
+  ? `62${digitTelepon.slice(1)}`
+  : digitTelepon;
 ---
 
 <Layout title="Pendaftaran Siswa Baru">
@@ -46,16 +67,16 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
             )
           }
           <div class="text-surface">
+            {alias && <p class="text-sm font-medium">{alias}</p>}
+            <p class="text-2xl md:text-4xl font-bold mb-2">
+              {settings.schoolName}
+            </p>
             {
-              settings.ppdbAlias && (
-                <p class="text-sm font-medium">{settings.ppdbAlias}</p>
+              tahunAktif && (
+                <p class="text-lg mt-2">Tahun Ajaran: {tahunAktif}</p>
               )
             }
-            <h1 class="text-2xl md:text-4xl font-bold mb-2">
-              {settings.schoolName}
-            </h1>
-            <p class="text-lg mt-2">Tahun Ajaran: {settings.academicYear}</p>
-            <p class="text-lg mt-2">{settings.registrationPeriod}</p>
+            {periode && <p class="text-lg mt-2">{periode}</p>}
           </div>
         </div>
 
@@ -103,15 +124,98 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
     <h1
       class="text-xl md:text-3xl font-bold text-center max-w-4xl mx-auto mb-8 text-gray-800"
     >
-      Formulir Pendaftaran {
-        settings.ppdbAlias && <span>{settings.ppdbAlias}</span>
+      {
+        settings.registrationOpen
+          ? "Formulir Pendaftaran"
+          : "Pendaftaran Siswa Baru"
       }
-      <span style={`color: ${settings.primaryColor || "#2563eb"};`}
-        ><Year /></span
-      >
+      {alias && <span>{` ${alias}`}</span>}
+      {
+        tahunAktif && (
+          <span style={`color: ${settings.primaryColor || "#2563eb"};`}>
+            {` ${tahunAktif}`}
+          </span>
+        )
+      }
     </h1>
 
-    <!-- Form sama dengan sebelumnya, tapi adjust endpoint API -->
+    {
+      !settings.registrationOpen && (
+        <section class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-gray-100 max-w-4xl mx-auto mb-8 text-center">
+          <h2 class="text-xl md:text-2xl font-semibold text-gray-800 mb-3">
+            Pendaftaran Saat Ini Ditutup
+          </h2>
+          <p class="text-gray-600 max-w-2xl mx-auto">
+            Pendaftaran {alias || "siswa baru"}
+            {tahunAktif && ` tahun ajaran ${tahunAktif}`} belum dibuka atau
+            sedang ditutup, jadi formulir pendaftaran belum dapat diisi.
+            Silakan hubungi admin sekolah untuk informasi jadwalnya.
+          </p>
+          {periode && (
+            <p class="text-gray-700 mt-4">
+              <span class="font-medium">Periode pendaftaran:</span> {periode}
+            </p>
+          )}
+          <div class="flex flex-wrap justify-center gap-3 mt-6">
+            {nomorInternasional && (
+              <a
+                href={`https://wa.me/${nomorInternasional}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-5 py-3 text-white font-semibold rounded-lg shadow hover:opacity-90 transition duration-200"
+                style={`background-color: ${settings.primaryColor || "#2563eb"};`}
+              >
+                WhatsApp {kontakTelepon}
+              </a>
+            )}
+            {nomorInternasional && (
+              <a
+                href={`tel:+${nomorInternasional}`}
+                class="px-5 py-3 font-semibold rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition duration-200"
+              >
+                Telepon Admin
+              </a>
+            )}
+            {kontakEmail && (
+              <a
+                href={`mailto:${kontakEmail}`}
+                class="px-5 py-3 font-semibold rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition duration-200 break-all"
+              >
+                {kontakEmail}
+              </a>
+            )}
+            <a
+              href="/pendaftaran/status"
+              class="px-5 py-3 font-semibold rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition duration-200"
+            >
+              Cek Status Pendaftaran
+            </a>
+          </div>
+          <p class="text-sm text-gray-500 mt-4">
+            Sudah pernah mendaftar? Status pendaftaran tetap dapat dicek
+            dengan kode pendaftaran Anda.
+          </p>
+          {kontakAlamat && (
+            <p class="text-sm text-gray-500 mt-2">{kontakAlamat}</p>
+          )}
+        </section>
+      )
+    }
+
+    {
+      syarat.length > 0 && (
+        <section class="bg-white p-6 rounded-xl shadow-lg border border-gray-100 max-w-4xl mx-auto mb-8">
+          <h2 class="text-xl font-semibold mb-4 text-gray-800 border-l-4 border-secondary pl-3">
+            Syarat Dokumen
+          </h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 list-disc pl-5 text-gray-700">
+            {syarat.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+      )
+    }
+
+    {settings.registrationOpen && (
     <form id="registrationForm" class="space-y-8 max-w-4xl mx-auto">
       <!-- Informasi Pendaftaran -->
       <section class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
@@ -122,27 +226,17 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
         </h2>
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
-              Tahun Pendaftaran <span class="text-red-500">*</span>
-            </label>
-            <select
-              name="tahun_pendaftaran"
-              id="tahun_pendaftaran"
-              required
-              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
+            <p class="block text-sm font-medium text-gray-700 mb-2">
+              Tahun Pendaftaran
+            </p>
+            <p
+              class="w-full px-4 py-3 border border-gray-200 bg-gray-50 rounded-lg font-semibold text-gray-800"
             >
-              <option value="">Pilih Tahun</option>
-              {
-                Array.from({ length: 5 }).map((_, i) => {
-                  const year = new Date().getFullYear() + i;
-                  return (
-                    <option value={`${year}/${year + 1}`}>
-                      {year}/{year + 1}
-                    </option>
-                  );
-                })
-              }
-            </select>
+              {tahunAktif || "-"}
+            </p>
+            <p class="text-sm text-gray-500 mt-2">
+              Tahun ajaran aktif ditetapkan sekolah dan tidak dapat diubah.
+            </p>
           </div>
         </div>
       </section>
@@ -158,12 +252,13 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- Nama Lengkap -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+            <label for="nama_lengkap" class="block text-sm font-medium text-gray-700 mb-2">
               Nama Lengkap <span class="text-red-500">*</span>
             </label>
             <input
               type="text"
               name="nama_lengkap"
+              id="nama_lengkap" maxlength="100" autocomplete="name"
               required
               placeholder="Masukkan nama lengkap"
               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
@@ -172,12 +267,13 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
 
           <!-- Nama Panggilan -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+            <label for="nama_panggilan" class="block text-sm font-medium text-gray-700 mb-2">
               Nama Panggilan <span class="text-red-500">*</span>
             </label>
             <input
               type="text"
               name="nama_panggilan"
+              id="nama_panggilan" maxlength="50"
               required
               placeholder="Masukkan nama panggilan"
               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
@@ -186,12 +282,13 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
 
           <!-- Tempat Lahir -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+            <label for="tempat_lahir" class="block text-sm font-medium text-gray-700 mb-2">
               Tempat Lahir <span class="text-red-500">*</span>
             </label>
             <input
               type="text"
               name="tempat_lahir"
+              id="tempat_lahir" maxlength="100"
               required
               placeholder="Kota tempat lahir"
               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
@@ -200,12 +297,13 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
 
           <!-- Tanggal Lahir -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+            <label for="tanggal_lahir" class="block text-sm font-medium text-gray-700 mb-2">
               Tanggal Lahir <span class="text-red-500">*</span>
             </label>
             <input
               type="date"
               name="tanggal_lahir"
+              id="tanggal_lahir" autocomplete="bday"
               required
               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
             />
@@ -213,11 +311,12 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
 
           <!-- Jenis Kelamin -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+            <label for="jenis_kelamin" class="block text-sm font-medium text-gray-700 mb-2">
               Jenis Kelamin <span class="text-red-500">*</span>
             </label>
             <select
               name="jenis_kelamin"
+              id="jenis_kelamin"
               required
               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
             >
@@ -229,11 +328,12 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
 
           <!-- Agama -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+            <label for="agama" class="block text-sm font-medium text-gray-700 mb-2">
               Agama <span class="text-red-500">*</span>
             </label>
             <select
               name="agama"
+              id="agama"
               required
               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
             >
@@ -249,12 +349,13 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
 
           <!-- Nomor HP -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+            <label for="nomor_hp" class="block text-sm font-medium text-gray-700 mb-2">
               Nomor HP/WhatsApp <span class="text-red-500">*</span>
             </label>
             <input
               type="tel"
               name="nomor_hp"
+              id="nomor_hp" maxlength="20" inputmode="tel" autocomplete="tel"
               required
               placeholder="081234567890"
               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
@@ -263,12 +364,13 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
 
           <!-- Email -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
               Email <span class="text-red-500">*</span>
             </label>
             <input
               type="email"
               name="email"
+              id="email" maxlength="254" inputmode="email" autocomplete="email"
               required
               placeholder="email@contoh.com"
               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
@@ -278,11 +380,12 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
 
         <!-- Alamat Lengkap -->
         <div class="mt-6">
-          <label class="block text-sm font-medium text-gray-700 mb-2">
+          <label for="alamat_lengkap" class="block text-sm font-medium text-gray-700 mb-2">
             Alamat Lengkap <span class="text-red-500">*</span>
           </label>
           <textarea
             name="alamat_lengkap"
+            id="alamat_lengkap" maxlength="500" autocomplete="street-address"
             required
             rows="4"
             placeholder="Masukkan alamat lengkap (jalan, RT/RW, kelurahan, kecamatan, kota)"
@@ -301,12 +404,13 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
 
         <div class="space-y-6">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+            <label for="asal_sekolah" class="block text-sm font-medium text-gray-700 mb-2">
               Asal Sekolah <span class="text-red-500">*</span>
             </label>
             <input
               type="text"
               name="asal_sekolah"
+              id="asal_sekolah" maxlength="150"
               required
               placeholder="Nama sekolah sebelumnya"
               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
@@ -314,11 +418,12 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+            <label for="alamat_sekolah" class="block text-sm font-medium text-gray-700 mb-2">
               Alamat Asal Sekolah <span class="text-red-500">*</span>
             </label>
             <textarea
               name="alamat_sekolah"
+              id="alamat_sekolah" maxlength="500"
               required
               rows="4"
               placeholder="Alamat lengkap sekolah sebelumnya"
@@ -331,10 +436,15 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
       <!-- Data Orang Tua -->
       <section class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
         <h2
-          class="text-xl font-semibold mb-6 text-gray-800 border-l-4 border-secondary pl-3"
+          class="text-xl font-semibold mb-2 text-gray-800 border-l-4 border-secondary pl-3"
         >
           Data Orang Tua/Wali
         </h2>
+        <p class="text-sm text-gray-600 mb-6">
+          Cukup isi salah satu blok secara lengkap — Ayah / Wali atau Ibu /
+          Wali. Blok lainnya boleh dikosongkan seluruhnya; bila diisi
+          sebagian, lengkapi keempat kolomnya.
+        </p>
 
         <div class="space-y-8">
           <!-- Data Ayah -->
@@ -342,53 +452,53 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
             <h3
               class="text-lg font-medium text-gray-700 mb-4 pb-2 border-b border-gray-200"
             >
-              Data Ayah
+              Data Ayah / Wali
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
-                  Nama Lengkap Ayah <span class="text-red-500">*</span>
+                <label for="nama_ayah" class="block text-sm font-medium text-gray-700 mb-2">
+                  Nama Lengkap Ayah / Wali
                 </label>
                 <input
                   type="text"
                   name="nama_ayah"
-                  required
+                  id="nama_ayah" maxlength="100"
                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
                 />
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
-                  Nomor Telepon Ayah <span class="text-red-500">*</span>
+                <label for="telepon_ayah" class="block text-sm font-medium text-gray-700 mb-2">
+                  Nomor Telepon Ayah / Wali
                 </label>
                 <input
                   type="tel"
                   name="telepon_ayah"
-                  required
+                  id="telepon_ayah" maxlength="20" inputmode="tel"
                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
                 />
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
-                  Pekerjaan Ayah <span class="text-red-500">*</span>
+                <label for="pekerjaan_ayah" class="block text-sm font-medium text-gray-700 mb-2">
+                  Pekerjaan Ayah / Wali
                 </label>
                 <input
                   type="text"
                   name="pekerjaan_ayah"
-                  required
+                  id="pekerjaan_ayah" maxlength="100"
                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
                 />
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
-                  Alamat Ayah <span class="text-red-500">*</span>
+                <label for="alamat_ayah" class="block text-sm font-medium text-gray-700 mb-2">
+                  Alamat Ayah / Wali
                 </label>
                 <input
                   type="text"
                   name="alamat_ayah"
-                  required
+                  id="alamat_ayah" maxlength="500"
                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
                 />
               </div>
@@ -400,53 +510,53 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
             <h3
               class="text-lg font-medium text-gray-700 mb-4 pb-2 border-b border-gray-200"
             >
-              Data Ibu
+              Data Ibu / Wali
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
-                  Nama Lengkap Ibu <span class="text-red-500">*</span>
+                <label for="nama_ibu" class="block text-sm font-medium text-gray-700 mb-2">
+                  Nama Lengkap Ibu / Wali
                 </label>
                 <input
                   type="text"
                   name="nama_ibu"
-                  required
+                  id="nama_ibu" maxlength="100"
                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
                 />
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
-                  Nomor Telepon Ibu <span class="text-red-500">*</span>
+                <label for="telepon_ibu" class="block text-sm font-medium text-gray-700 mb-2">
+                  Nomor Telepon Ibu / Wali
                 </label>
                 <input
                   type="tel"
                   name="telepon_ibu"
-                  required
+                  id="telepon_ibu" maxlength="20" inputmode="tel"
                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
                 />
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
-                  Pekerjaan Ibu <span class="text-red-500">*</span>
+                <label for="pekerjaan_ibu" class="block text-sm font-medium text-gray-700 mb-2">
+                  Pekerjaan Ibu / Wali
                 </label>
                 <input
                   type="text"
                   name="pekerjaan_ibu"
-                  required
+                  id="pekerjaan_ibu" maxlength="100"
                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
                 />
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
-                  Alamat Ibu <span class="text-red-500">*</span>
+                <label for="alamat_ibu" class="block text-sm font-medium text-gray-700 mb-2">
+                  Alamat Ibu / Wali
                 </label>
                 <input
                   type="text"
                   name="alamat_ibu"
-                  required
+                  id="alamat_ibu" maxlength="500"
                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition duration-200"
                 />
               </div>
@@ -525,6 +635,7 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
         </button>
       </div>
     </form>
+    )}
 
     <!-- Result Modal -->
     <div
@@ -662,6 +773,52 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
           async function handleRegistrationSubmit(e: SubmitEvent) {
             e.preventDefault();
             if (form.dataset.submitting === "true") return;
+
+            // The server requires one complete parent/guardian block and
+            // rejects a half-filled one; say so here instead of a round trip.
+            const kolomForm = (nama: string) =>
+              form.elements.namedItem(nama) as HTMLInputElement | null;
+            const blokOrangTua = [
+              {
+                label: "Ayah / Wali",
+                kolom: [
+                  "nama_ayah",
+                  "telepon_ayah",
+                  "pekerjaan_ayah",
+                  "alamat_ayah",
+                ],
+              },
+              {
+                label: "Ibu / Wali",
+                kolom: [
+                  "nama_ibu",
+                  "telepon_ibu",
+                  "pekerjaan_ibu",
+                  "alamat_ibu",
+                ],
+              },
+            ].map((blok) => ({
+              ...blok,
+              terisi: blok.kolom.filter((nama) => kolomForm(nama)?.value.trim())
+                .length,
+            }));
+            const blokSebagian = blokOrangTua.find(
+              (blok) => blok.terisi > 0 && blok.terisi < blok.kolom.length,
+            );
+            if (blokSebagian || blokOrangTua.every((blok) => blok.terisi === 0)) {
+              alert(
+                blokSebagian
+                  ? `Data ${blokSebagian.label} belum lengkap. Lengkapi keempat kolomnya, atau kosongkan blok itu seluruhnya.`
+                  : "Data orang tua/wali wajib diisi. Cukup isi salah satu blok secara lengkap: Ayah / Wali atau Ibu / Wali.",
+              );
+              const kolomKosong =
+                blokSebagian?.kolom.find(
+                  (nama) => !kolomForm(nama)?.value.trim(),
+                ) || "nama_ayah";
+              kolomForm(kolomKosong)?.focus();
+              return;
+            }
+
             form.dataset.submitting = "true";
 
             // 1. Disable submit button & state processing
@@ -677,6 +834,7 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
             }
 
             try {
+              // No year field on purpose: the server locks the active year.
               const formData = new FormData(form);
               const data = Object.fromEntries(formData.entries());
 
@@ -727,10 +885,11 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
                               KODE PENDAFTARAN RESMI
                             </p>
                             <div class="relative">
-                              <span id="idValue" class="text-3xl font-mono font-bold text-slate-800 tracking-tighter sm:tracking-normal selection:bg-indigo-100">
-                                ${kode}
-                              </span>
+                              <span id="idValue" class="block break-all text-xl sm:text-3xl font-mono font-bold text-slate-800 tracking-tighter sm:tracking-normal selection:bg-indigo-100"></span>
                             </div>
+                            <button type="button" id="copyKodeBtn" class="mt-4 px-4 py-2 text-sm font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-4 focus:ring-slate-100 transition-all">
+                              Salin Kode
+                            </button>
                           </div>
                         </div>
 
@@ -751,10 +910,42 @@ const settings = pendaftaranData[0]?.data?.datappdb || {
                           </div>
                         </div>
                       `;
+                        // textContent, not innerHTML: the code is server data.
+                        const idValueEl = document.getElementById("idValue");
+                        if (idValueEl) idValueEl.textContent = kode;
+                        document
+                          .getElementById("copyKodeBtn")
+                          ?.addEventListener("click", async (event) => {
+                            const tombol =
+                              event.currentTarget as HTMLButtonElement;
+                            let tersalin = false;
+                            try {
+                              await navigator.clipboard.writeText(kode);
+                              tersalin = true;
+                            } catch {
+                              // Older browsers / non-secure context fallback.
+                              const area = document.createElement("textarea");
+                              area.value = kode;
+                              area.style.position = "fixed";
+                              area.style.opacity = "0";
+                              document.body.appendChild(area);
+                              area.select();
+                              tersalin = document.execCommand("copy");
+                              area.remove();
+                            }
+                            tombol.textContent = tersalin
+                              ? "Kode Tersalin"
+                              : "Gagal Menyalin — Salin Manual";
+                          });
                       }
                     }
                   }
-                  if (checkStatusBtn) checkStatusBtn.classList.remove("hidden");
+                  if (checkStatusBtn) {
+                    (checkStatusBtn as HTMLAnchorElement).href = kode
+                      ? `/pendaftaran/status?kode=${encodeURIComponent(kode)}`
+                      : "/pendaftaran/status";
+                    checkStatusBtn.classList.remove("hidden");
+                  }
 
                   form.reset();
                 } else {
