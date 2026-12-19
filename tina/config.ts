@@ -4,6 +4,7 @@ import React from "react"
 import { defineConfig } from "tinacms"
 import { SOCIAL_ICON_REGISTRY } from "../src/config/socialIcons"
 import PendaftaranScreen from "./PendaftaranScreen"
+import { installWebpCompression } from "./compressMedia"
 
 const socialIconOptions = Object.entries(SOCIAL_ICON_REGISTRY ?? {}).map(
   ([key, value]) => ({
@@ -30,6 +31,7 @@ export default defineConfig({
   },
 
   cmsCallback: (cms) => {
+    installWebpCompression(cms);
     cms.plugins.add({
       __type: "screen",
       name: "PendaftaranScreen",
