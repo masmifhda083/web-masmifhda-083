@@ -28,11 +28,32 @@ function postRedirect(pathname: string): string | null {
   return null;
 }
 
+const SECURITY_HEADERS: Record<string, string> = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+  'Content-Security-Policy': "frame-ancestors 'self'",
+};
+
+function withSecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    if (!headers.has(name)) headers.set(name, value);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export async function onRequest(context: APIContext, next: MiddlewareNext) {
   const pathname = context.url.pathname;
   const normalized = normalize(pathname);
   const redirectPath = postRedirect(pathname);
-  if (redirectPath) return context.redirect(redirectPath, redirectPath === '/posts' ? 302 : 301);
+  if (redirectPath) return withSecurityHeaders(context.redirect(redirectPath, redirectPath === '/posts' ? 302 : 301));
 
   const isDashboard = normalized === '/dashboard' || normalized.startsWith('/dashboard/');
   const isLogin = normalized === '/dashboard/login';
@@ -45,7 +66,7 @@ export async function onRequest(context: APIContext, next: MiddlewareNext) {
       if (normalized.startsWith('/api/')) {
         return jsonResponse({ success: false, message: 'Unauthorized' }, 401);
       }
-      return context.redirect('/dashboard/login', 302);
+      return withSecurityHeaders(context.redirect('/dashboard/login', 302));
     }
   }
 
@@ -55,13 +76,15 @@ export async function onRequest(context: APIContext, next: MiddlewareNext) {
     normalized.startsWith('/api/admin/') ||
     normalized.startsWith('/api/pendaftaran/') ||
     normalized.startsWith('/api/kelulusan/');
-  if (!sensitive) return response;
+  if (!sensitive) return withSecurityHeaders(response);
 
   const headers = new Headers(response.headers);
   headers.set('Cache-Control', 'no-store');
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
+  return withSecurityHeaders(
+    new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    }),
+  );
 }

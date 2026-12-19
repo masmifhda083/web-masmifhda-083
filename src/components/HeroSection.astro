@@ -47,6 +47,8 @@ const accreditation = schoolInfo?.accreditation || "Akreditasi B+";
           alt={image.alt || `Dokumentasi MA Miftahul Huda ${index + 1}`}
           class="w-full h-full object-cover object-center"
           loading={index === 0 ? 'eager' : 'lazy'}
+          fetchpriority={index === 0 ? 'high' : 'auto'}
+          decoding="async"
         />
       </div>
     ))}
@@ -82,7 +84,7 @@ const accreditation = schoolInfo?.accreditation || "Akreditasi B+";
 
         <a 
           href="/pendaftaran" 
-          class="px-6 py-3 bg-amber-400 !text-white font-bold text-sm sm:text-base rounded-full"
+          class="px-6 py-3 bg-amber-400 !text-slate-950 font-bold text-sm sm:text-base rounded-full"
         >
           <span>Pendaftaran</span>
         </a>

@@ -2,6 +2,7 @@
 // FILE: src/components/StaffList.astro
 import type { CollectionEntry } from 'astro:content';
 import { getCollection, getEntry } from 'astro:content';
+import { thumb } from '../utils/thumb';
 
 type StaffEntry = CollectionEntry<'staff'>;
 
@@ -48,18 +49,18 @@ const displayTeachers = teachers.length > 0 ? teachers : [
 <div class="staff-carousel-wrapper relative">
   <div class="splide splide-staff">
     <div class="splide__track">
-      <ul class="splide__list">
+      <div class="splide__list">
         {displayTeachers.map((teacher, index) => (
-          <li class="splide__slide py-2 px-3">
+          <div class="splide__slide py-2 px-3">
             <div class="group text-center flex flex-col items-center">
               <!-- Human Portrait Photo (rounded-2xl with clean border) -->
               <div class="relative w-full aspect-[4/5] max-w-[200px] mb-4 rounded-2xl overflow-hidden border border-border/60 shadow-sm group-hover:border-primary/50 group-hover:shadow-md transition-all duration-300 bg-surface">
                 <img
-                  src={teacher.avatar || '/uploads/placeholder.webp'}
+                  src={thumb(teacher.avatar || '/uploads/placeholder.webp')}
                   alt={teacher.name}
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
-                  onerror="this.onerror=null;this.src='/uploads/mifda-1.webp';"
+                  onerror={`this.onerror=null;this.src='${teacher.avatar || "/uploads/placeholder.webp"}';`}
                 />
               </div>
 
@@ -72,9 +73,9 @@ const displayTeachers = teachers.length > 0 ? teachers : [
                 {teacher.role ? teacher.role.replace(/-/g, ' ') : "Tenaga Pendidik"}
               </p>
             </div>
-          </li>
+          </div>
         ))}
-      </ul>
+      </div>
     </div>
 
     <!-- Minimalist Arrow Navigation Controls -->

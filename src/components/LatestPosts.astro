@@ -3,6 +3,7 @@
 import FormattedDate from "./FormattedDate.astro";
 import { getCollection } from "astro:content";
 import { getVisiblePosts } from "../utils/postFilter";
+import { thumb } from "../utils/thumb";
 
 interface PostData {
   title: string;
@@ -92,8 +93,9 @@ function excerpt(text: string | undefined, limit: number): string {
           <div class="relative aspect-video overflow-hidden">
             <a href={`/posts/${categorySlug}/${slug}`} class="block w-full h-full">
               <img
-                src={img}
+                src={thumb(img, 960)}
                 alt={first.data.title}
+                onerror={`this.onerror=null;this.src='${img}';`}
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
             </a>
@@ -147,8 +149,9 @@ function excerpt(text: string | undefined, limit: number): string {
             <div class="w-20 sm:w-24 h-[66px] rounded-lg overflow-hidden shrink-0">
               <a href={`/posts/${categorySlug}/${slug}`} class="block w-full h-full">
                 <img
-                  src={img}
+                  src={thumb(img)}
                   alt={post.data.title}
+                  onerror={`this.onerror=null;this.src='${img}';`}
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               </a>
@@ -190,8 +193,9 @@ function excerpt(text: string | undefined, limit: number): string {
           <div class="relative overflow-hidden shrink-0 h-48">
             <a href={`/posts/${categorySlug}/${slug}`} class="block w-full h-full">
               <img
-                src={img}
+                src={thumb(img)}
                 alt={post.data.title}
+                  onerror={`this.onerror=null;this.src='${img}';`}
                 loading="lazy"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               />
@@ -243,8 +247,9 @@ function excerpt(text: string | undefined, limit: number): string {
           <div class="shrink-0 w-20 h-20 overflow-hidden rounded">
             <a href={`/posts/${categorySlug}/${slug}`}>
               <img
-                src={img}
+                src={thumb(img)}
                 alt={post.data.title}
+                  onerror={`this.onerror=null;this.src='${img}';`}
                 loading="lazy"
                 class="w-full h-full object-cover rounded hover:scale-105 transition-transform duration-300"
               />

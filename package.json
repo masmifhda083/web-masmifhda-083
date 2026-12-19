@@ -4,10 +4,10 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "tinacms dev -c \"astro dev\"",
-    "build": "astro build",
+    "build": "astro build && node scripts/optimize-dist-images.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "build:with-tina": "tinacms build --skip-cloud-checks && astro build",
+    "build:with-tina": "tinacms build --skip-cloud-checks && npm run build",
     "check": "astro check"
   },
   "dependencies": {
@@ -35,6 +35,7 @@
     "@types/alpinejs": "^3.13.11",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3"
+    "@types/react-dom": "^19.2.3",
+    "sharp": "^0.34.5"
   }
 }
