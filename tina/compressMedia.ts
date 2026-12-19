@@ -58,16 +58,29 @@ async function compressToWebp(file: File): Promise<File> {
   }
 }
 
+function formatSize(bytes: number): string {
+  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1).replace(".", ",")} MB`;
+  return `${Math.max(1, Math.round(bytes / 1000))} KB`;
+}
+
 export function installWebpCompression(cms: any): void {
   const store = cms?.media?.store;
   if (!store || store.__webpCompressionInstalled) return;
   const originalPersist = store.persist.bind(store);
   store.persist = async (files: { directory: string; file: File }[]) => {
     const compressed = await Promise.all(
-      files.map(async (item) => ({
-        directory: item.directory,
-        file: await compressToWebp(item.file),
-      })),
+      files.map(async (item) => {
+        const file = await compressToWebp(item.file);
+        // Tina's media manager never shows file sizes, so report the
+        // before/after here where the user can actually see it.
+        if (file !== item.file) {
+          cms?.alerts?.success(
+            `${file.name}: ${formatSize(item.file.size)} → ${formatSize(file.size)} (WebP)`,
+            8000,
+          );
+        }
+        return { directory: item.directory, file };
+      }),
     );
     return originalPersist(compressed);
   };
